@@ -249,6 +249,12 @@ public class LoginActivity extends AssistantActivity {
         settings.setUseWideViewPort(false);
         settings.setSupportZoom(false);
         settings.setJavaScriptCanOpenWindowsAutomatically(false);
+        // No X-Requested-With header with this app's package (com.mgoogle.android.gms, not the
+        // com.google.android.gms every other request names): sent to no origin, as a browser
+        // sends none (WebView 110 on; an older one adds it whatever the app says).
+        if (androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.REQUESTED_WITH_HEADER_ALLOW_LIST)) {
+            androidx.webkit.WebSettingsCompat.setRequestedWithHeaderOriginAllowList(settings, java.util.Collections.emptySet());
+        }
     }
 
     private void start() {

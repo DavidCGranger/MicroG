@@ -6,7 +6,7 @@
 buildscript {
     ext.androidMinSdk = 15
     ext.androidTargetSdk = 30
-    ext.androidCompileSdk = 31
+    ext.androidCompileSdk = 33
 
     repositories {
         google()
