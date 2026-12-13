@@ -1,11 +1,11 @@
-conscrypt-old-android
-Copyright 2026 The conscrypt-old-android authors (the build scripts, the patches and the files
+old-android: conscrypt
+Copyright 2026 The old-android authors (the build scripts, the patches and the files
 marked so)
 
 An unofficial build of Conscrypt 2.10.0, modified to run on Android 1.0 and later. It is neither made
 nor endorsed by Google or the Conscrypt project. The changes: conscrypt.patch,
 conscrypt-native.patch, java/, java.rules (calls replaced in the compiled classes), and
-boringssl-old-android's boringssl.patch, compat.c and cxx17.h.
+boringssl/'s boringssl.patch, compat.c and cxx17.h.
 
 The binaries made with it also contain, each under the license in licenses/:
   * BoringSSL, modified        LICENSE.boringssl.txt (Apache License 2.0, and others it lists)
