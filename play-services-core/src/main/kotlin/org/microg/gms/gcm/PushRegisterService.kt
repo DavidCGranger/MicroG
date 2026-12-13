@@ -11,11 +11,12 @@ import android.content.Context
 import android.content.Intent
 import android.os.*
 import android.util.Log
-import androidx.legacy.content.WakefulBroadcastReceiver
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.LifecycleService
-import androidx.lifecycle.lifecycleScope
+import android.support.v4.content.WakefulBroadcastReceiver
+import org.microg.gms.common.PendingIntents
+import org.microg.gms.common.lifecycle.Lifecycle
+import org.microg.gms.common.lifecycle.LifecycleOwner
+import org.microg.gms.common.lifecycle.LifecycleService
+import org.microg.gms.common.lifecycle.lifecycleScope
 import org.microg.gms.checkin.CheckinPrefs
 import org.microg.gms.checkin.CheckinService
 import org.microg.gms.checkin.LastCheckinInfo
@@ -127,7 +128,7 @@ class PushRegisterService : LifecycleService() {
     private suspend fun register(intent: Intent) {
         val packageName = intent.appPackageName ?: throw RuntimeException("No package provided")
         ensureAppRegistrationAllowed(this, database, packageName)
-        Log.d(TAG, "register[req]: " + intent.toString() + " extras=" + intent.extras)
+        Log.d(TAG, "register[req]: " + intent.toString())
         val bundle = completeRegisterRequest(this, database,
                 RegisterRequest()
                         .build(this)
@@ -138,13 +139,13 @@ class PushRegisterService : LifecycleService() {
 
         val outIntent = Intent(ACTION_C2DM_REGISTRATION)
         outIntent.putExtras(bundle)
-        Log.d(TAG, "register[res]: " + outIntent.toString() + " extras=" + outIntent.extras)
+        Log.d(TAG, "register[res]: " + outIntent.toString())
         sendReply(intent, packageName, outIntent)
     }
 
     private suspend fun unregister(intent: Intent) {
         val packageName = intent.appPackageName ?: throw RuntimeException("No package provided")
-        Log.d(TAG, "unregister[req]: " + intent.toString() + " extras=" + intent.extras)
+        Log.d(TAG, "unregister[req]: " + intent.toString())
         val bundle = completeRegisterRequest(this, database, RegisterRequest()
                 .build(this)
                 .sender(intent.getStringExtra(EXTRA_SENDER))
@@ -154,7 +155,7 @@ class PushRegisterService : LifecycleService() {
         )
         val outIntent = Intent(ACTION_C2DM_REGISTRATION)
         outIntent.putExtras(bundle)
-        Log.d(TAG, "unregister[res]: " + outIntent.toString() + " extras=" + outIntent.extras)
+        Log.d(TAG, "unregister[res]: " + outIntent.toString())
         sendReply(intent, packageName, outIntent)
     }
 
@@ -245,7 +246,7 @@ internal class PushRegisterHandler(private val context: Context, private val dat
         get() {
             val intent = Intent()
             intent.setPackage("com.google.example.invalidpackage")
-            return PendingIntent.getBroadcast(context, 0, intent, 0)
+            return PendingIntent.getBroadcast(context, 0, intent, PendingIntents.IMMUTABLE)
         }
 
     override fun handleMessage(msg: Message) {

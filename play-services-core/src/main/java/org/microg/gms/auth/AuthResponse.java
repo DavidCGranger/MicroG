@@ -93,23 +93,25 @@ public class AuthResponse {
         return response;
     }
 
+    /** What a log may have of a secret. */
+    private static String present(String value) {
+        return value == null ? "null" : "(" + value.length() + " characters)";
+    }
+
     @Override
     public String toString() {
         final StringBuilder sb = new StringBuilder("AuthResponse{");
-        sb.append("auth='").append(auth).append('\'');
-        if (Sid != null) sb.append(", Sid='").append(Sid).append('\'');
-        if (LSid != null) sb.append(", LSid='").append(LSid).append('\'');
-        if (token != null) sb.append(", token='").append(token).append('\'');
-        if (email != null) sb.append(", email='").append(email).append('\'');
+        sb.append("auth=").append(present(auth));
+        if (Sid != null) sb.append(", Sid=").append(present(Sid));
+        if (LSid != null) sb.append(", LSid=").append(present(LSid));
+        if (token != null) sb.append(", token=").append(present(token));
+        if (email != null) sb.append(", email=").append(present(email));
         if (services != null) sb.append(", services='").append(services).append('\'');
         if (isGooglePlusUpgrade) sb.append(", isGooglePlusUpgrade=").append(isGooglePlusUpgrade);
         if (picasaUserName != null) sb.append(", picasaUserName='").append(picasaUserName).append('\'');
         if (ropText != null) sb.append(", ropText='").append(ropText).append('\'');
         if (ropRevision != 0) sb.append(", ropRevision=").append(ropRevision);
-        if (firstName != null) sb.append(", firstName='").append(firstName).append('\'');
-        if (lastName != null) sb.append(", lastName='").append(lastName).append('\'');
         if (issueAdvice != null) sb.append(", issueAdvice='").append(issueAdvice).append('\'');
-        if (accountId != null) sb.append(", accountId='").append(accountId).append('\'');
         if (expiry != -1) sb.append(", expiry=").append(expiry);
         if (!storeConsentRemotely) sb.append(", storeConsentRemotely=").append(storeConsentRemotely);
         if (permission != null) sb.append(", permission='").append(permission).append('\'');

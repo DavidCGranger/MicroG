@@ -6,6 +6,7 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
 import android.content.ComponentName;
+import android.content.pm.PackageManager;
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.Intent;
@@ -14,8 +15,8 @@ import android.os.PowerManager;
 import android.provider.Settings;
 import android.util.Log;
 
-import androidx.annotation.RequiresApi;
-import androidx.core.app.NotificationCompat;
+import android.support.annotation.RequiresApi;
+import android.support.v4.app.NotificationCompat;
 
 import com.mgoogle.android.gms.R;
 
@@ -34,7 +35,13 @@ public class ForegroundServiceContext extends ContextWrapper {
             Log.d(TAG, "Starting in foreground mode.");
             service.putExtra(EXTRA_FOREGROUND, true);
             if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                return super.startForegroundService(service);
+                try {
+                    return super.startForegroundService(service);
+                } catch (IllegalStateException e) {
+                    // Android 12 on: not from the background, with exceptions such as after booting.
+                    Log.w(TAG, "Not allowed to start " + service + " now", e);
+                    return null;
+                }
             } else {
                 return super.startService(service);
             }
@@ -49,26 +56,13 @@ public class ForegroundServiceContext extends ContextWrapper {
     }
 
     private static String getServiceName(Service service) {
-        String serviceName = null;
         try {
-            ForegroundServiceInfo annotation = service.getClass().getAnnotation(ForegroundServiceInfo.class);
-            if (annotation != null) {
-                if (annotation.res() != 0) {
-                    try {
-                        serviceName = service.getString(annotation.res());
-                    } catch (Exception ignored) {
-                    }
-                }
-                if (serviceName == null) {
-                    serviceName = annotation.value();
-                }
-            }
-        } catch (Exception ignored) {
+            // (As the manifest has it.)
+            PackageManager manager = service.getPackageManager();
+            return manager.getServiceInfo(new ComponentName(service, service.getClass()), 0).loadLabel(manager).toString();
+        } catch (PackageManager.NameNotFoundException e) {
+            return service.getClass().getSimpleName();
         }
-        if (serviceName == null) {
-            serviceName = service.getClass().getSimpleName();
-        }
-        return serviceName;
     }
 
     public static void completeForegroundService(Service service, Intent intent, String tag) {
@@ -94,7 +88,7 @@ public class ForegroundServiceContext extends ContextWrapper {
         PendingIntent notificationPendingIntent = PendingIntent.getActivity(context,
                 0,
                 notificationIntent,
-                0);
+                PendingIntents.IMMUTABLE);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel Channel = new NotificationChannel("foreground-service",
                     context.getResources().getString(R.string.notification_service_name),
@@ -103,8 +97,17 @@ public class ForegroundServiceContext extends ContextWrapper {
             Channel.setVibrationPattern(new long[]{0});
             Channel.setLockscreenVisibility(0);
             context.getSystemService(NotificationManager.class).createNotificationChannel(Channel);
+            return new Notification.Builder(context, "foreground-service")
+                    .setOngoing(true)
+                    .setContentIntent(notificationPendingIntent)
+                    .setSmallIcon(R.drawable.ic_foreground_notification)
+                    .setContentTitle(context.getResources().getString(R.string.small_notification_service_title))
+                    .setStyle(new Notification.BigTextStyle()
+                            .setBigContentTitle(context.getResources().getString(R.string.big_notification_service_title))
+                            .bigText(context.getResources().getString(R.string.notification_service_content)))
+                    .build();
         }
-        return new NotificationCompat.Builder(context, "foreground-service")
+        return new NotificationCompat.Builder(context)
                 .setOngoing(true)
                 .setContentIntent(notificationPendingIntent)
                 .setSmallIcon(R.drawable.ic_foreground_notification)

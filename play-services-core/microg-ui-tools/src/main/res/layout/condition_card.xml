@@ -50,7 +50,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="36dp"
                 android:layout_marginRight="36dp"
-                app:tint="?android:attr/textColorPrimaryInverse" />
+                android:tint="?android:attr/textColorPrimaryInverse" />
 
             <TextView
                 android:id="@android:id/title"
@@ -70,7 +70,7 @@
                 android:focusable="true"
                 android:padding="16dp"
                 android:src="@drawable/ic_expand_more"
-                app:tint="?android:attr/textColorPrimaryInverse" />
+                android:tint="?android:attr/textColorPrimaryInverse" />
 
         </LinearLayout>
 
@@ -100,7 +100,7 @@
                 android:layout_height="0.25dp"
                 android:background="@android:color/white"/>
 
-            <androidx.appcompat.widget.ButtonBarLayout
+            <android.support.v7.widget.ButtonBarLayout
                 style="?attr/buttonBarStyle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -129,7 +129,7 @@
                     android:visibility="gone"
                     android:textColor="?android:attr/textColorPrimaryInverse"/>
 
-            </androidx.appcompat.widget.ButtonBarLayout>
+            </android.support.v7.widget.ButtonBarLayout>
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

@@ -20,26 +20,20 @@ import android.net.Uri;
 import android.util.Log;
 
 import java.io.IOException;
-import java.io.OutputStream;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 import java.lang.reflect.Field;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class HttpFormClient {
     private static final String TAG = "GmsHttpFormClient";
 
     public static <T> T request(String url, Request request, Class<T> tClass) throws IOException {
-        HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
-        connection.setRequestMethod("POST");
-        connection.setDoInput(true);
-        connection.setDoOutput(true);
-        connection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
+        Map<String, String> headers = new LinkedHashMap<>();
+        headers.put("Content-Type", "application/x-www-form-urlencoded");
         StringBuilder content = new StringBuilder();
         request.prepare();
         for (Field field : request.getClass().getDeclaredFields()) {
@@ -63,7 +57,7 @@ public class HttpFormClient {
                     value = valueFromBoolVal(value, boolVal, annotation.truePresent(), annotation.falsePresent());
                     if (value != null || annotation.nullPresent()) {
                         for (String key : annotation.value()) {
-                            connection.setRequestProperty(key, String.valueOf(value));
+                            headers.put(key, String.valueOf(value));
                         }
                     }
                 }
@@ -80,24 +74,20 @@ public class HttpFormClient {
             }
         }
 
-        Log.d(TAG, "-- Request --\n" + content);
-        OutputStream os = connection.getOutputStream();
-        os.write(content.toString().getBytes());
-        os.close();
+        // (Names only, here and below: the values are tokens, which a log is no place for.)
+        Log.d(TAG, "Request to " + url + ": " + names(content.toString(), "&"));
+        Http.Answer answer = Http.request("POST", url, headers, content.toString().getBytes());
+        String result = new String(answer.body);
+        if (answer.code != 200) throw new IOException(result.length() > 0 ? result : answer.message);
 
-        if (connection.getResponseCode() != 200) {
-            String error = connection.getResponseMessage();
-            try {
-                error = new String(Utils.readStreamToEnd(connection.getErrorStream()));
-            } catch (IOException e) {
-                // Ignore
-            }
-            throw new IOException(error);
-        }
+        Log.d(TAG, "Response: " + names(result, "\n"));
+        return parseResponse(tClass, answer, result);
+    }
 
-        String result = new String(Utils.readStreamToEnd(connection.getInputStream()));
-        Log.d(TAG, "-- Response --\n" + result);
-        return parseResponse(tClass, connection, result);
+    private static String names(String values, String separator) {
+        StringBuilder names = new StringBuilder();
+        for (String value : values.split(separator)) names.append(value.split("=", 2)[0]).append(' ');
+        return names.toString().trim();
     }
 
     private static String valueFromBoolVal(String value, Boolean boolVal, boolean truePresent, boolean falsePresent) {
@@ -120,8 +110,7 @@ public class HttpFormClient {
         content.append(Uri.encode(key)).append("=").append(Uri.encode(String.valueOf(value)));
     }
 
-    private static <T> T parseResponse(Class<T> tClass, HttpURLConnection connection, String result) throws IOException {
-        Map<String, List<String>> headerFields = connection.getHeaderFields();
+    private static <T> T parseResponse(Class<T> tClass, Http.Answer answer, String result) throws IOException {
         T response;
         try {
             response = tClass.getConstructor().newInstance();
@@ -154,9 +143,8 @@ public class HttpFormClient {
         }
         for (Field field : tClass.getDeclaredFields()) {
             if (field.isAnnotationPresent(ResponseHeader.class)) {
-                List<String> strings = headerFields.get(field.getAnnotation(ResponseHeader.class).value());
-                if (strings == null || strings.size() != 1) continue;
-                String value = strings.get(0);
+                String value = answer.header(field.getAnnotation(ResponseHeader.class).value());
+                if (value == null) continue;
                 try {
                     if (field.getType().equals(String.class)) {
                         field.set(response, value);
@@ -173,14 +161,14 @@ public class HttpFormClient {
             }
             if (field.isAnnotationPresent(ResponseStatusCode.class) && field.getType() == int.class) {
                 try {
-                    field.setInt(response, connection.getResponseCode());
+                    field.setInt(response, answer.code);
                 } catch (IllegalAccessException e) {
                     Log.w(TAG, e);
                 }
             }
             if (field.isAnnotationPresent(ResponseStatusText.class) && field.getType() == String.class) {
                 try {
-                    field.set(response, connection.getResponseMessage());
+                    field.set(response, answer.message);
                 } catch (IllegalAccessException e) {
                     Log.w(TAG, e);
                 }

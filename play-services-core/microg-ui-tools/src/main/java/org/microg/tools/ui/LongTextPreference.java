@@ -20,8 +20,8 @@ import android.content.Context;
 import android.util.AttributeSet;
 import android.widget.TextView;
 
-import androidx.preference.Preference;
-import androidx.preference.PreferenceViewHolder;
+import android.support.v7.preference.Preference;
+import android.support.v7.preference.PreferenceViewHolder;
 
 public class LongTextPreference extends Preference {
 

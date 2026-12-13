@@ -17,19 +17,17 @@
 apply plugin: 'com.android.library'
 
 android {
-    compileSdkVersion androidCompileSdk
-    buildToolsVersion "30.0.3"
+    compileSdk = androidCompileSdk
 
     defaultConfig {
-        minSdkVersion androidMinSdk
-        targetSdkVersion androidTargetSdk
+        minSdk = androidMinSdk
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
     }
-    namespace 'org.microg.gms.cast'
+    namespace = 'org.microg.gms.cast'
 }
 
 dependencies {

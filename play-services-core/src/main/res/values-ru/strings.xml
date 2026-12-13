@@ -45,10 +45,8 @@
 
 Это может занять несколько минут."</string>
 
-    <string name="perm_status_broadcast_label">прослушивать внутренние сообщения о состоянии</string>
     <string name="perm_c2dm_receive_label">прослушивать C2DM сообщения</string>
     <string name="perm_c2dm_send_label">отправлять C2DM сообщения to other apps</string>
-    <string name="perm_gtalk_svc_label">обменивайтся сообщениями и получать уведомления о синхронизации с серверов Google</string>
     <string name="perm_extended_access_label">Расширенный доступ к сервисам Google</string>
 
     <string name="service_name_checkin">Регистрация устройства в Google</string>
@@ -91,6 +89,8 @@
 
     <string name="pref_about_title">О Vanced microG</string>
     <string name="pref_cast_double_fix">Исправление двух кнопок трансляции</string>
+    <string name="pref_dns_fallback">Разрешить незашифрованный DNS</string>
+    <string name="pref_dns_fallback_summary">Если ни одна из служб зашифрованного DNS (Google, Cloudflare, Quad9) недоступна, используется DNS-сервер сети. Если отключено, у microG в этом случае не будет соединения.</string>
     <string name="hideLauncherIcon">скрыть микрог из лаунчера</string>
 
     <string name="brand_spoof_button">Huawei</string>

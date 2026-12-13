@@ -20,7 +20,7 @@ import android.content.pm.PackageManager;
 import android.os.RemoteException;
 import android.util.Log;
 
-import androidx.annotation.Keep;
+import android.support.annotation.Keep;
 
 import com.google.android.gms.common.internal.GoogleCertificatesQuery;
 import com.google.android.gms.common.internal.IGoogleCertificatesApi;

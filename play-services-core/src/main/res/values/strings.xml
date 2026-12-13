@@ -27,9 +27,9 @@
     <string name="just_a_sec">Just a sec…</string>
     <string name="account_manager_title">Google Account Manager</string>
     <string name="sorry">Sorry…</string>
-    <string name="auth_before_connect">"An app on your device is trying to sign in to a Google account.
+    <string name="auth_before_connect">"An app on your device is trying to sign in to a Google account. If you did not want that, press <b>Cancel</b>.
 
-If this was intentional, use the <b>Sign in</b> (or <b>Huawei</b>, if you have a device with this brand) button to connect to Google’s sign-in page, if not, press <b>Cancel</b> to go back to the application that caused this dialog to show up."</string>
+<b>Sign in</b> opens Google’s sign-in page. If it does not work here, choose <b>Sign in on another device</b>. <b>Huawei</b> is for devices of this brand."</string>
     <string name="auth_sign_in">Sign in</string>
     <string name="auth_connecting">"Establishing a connection to Google’s servers to sign you in.
 
@@ -44,10 +44,28 @@ Try again later."</string>
 
 This can take a couple of minutes."</string>
 
-    <string name="perm_status_broadcast_label">listen to internal status broadcasts</string>
+    <string name="auth_other_device_title">Sign in on another device</string>
+    <string name="auth_other_device_desc">"Address: %1$s
+Code: %2$s
+
+Use another device in the same Wi-Fi and keep this page open:
+
+• A newer phone with this microG: in its settings choose “Sign in another device”
+• A computer: open the address in its browser"</string>
+    <string name="auth_no_local_network">"Signing in on another device needs a Wi-Fi network both devices are in. Connect to one and try again."</string>
+    <string name="pref_other_device_title">Sign in another device</string>
+    <string name="pref_other_device_summary">Sign in here for a device too old for Google’s sign-in page</string>
+    <string name="auth_for_other_device_title">Send sign-in to the other device</string>
+    <string name="auth_for_other_device_desc">"Enter what the other device shows. It gets access to your Google account: only continue if it is yours and in front of you."</string>
+    <string name="auth_address_hint">Address (192.168.…)</string>
+    <string name="auth_code_hint">Code</string>
+    <string name="auth_send">Send</string>
+    <string name="auth_sent">Sent. The other device finishes signing in.</string>
+    <string name="auth_wrong_code">That is not the code the other device shows.</string>
+    <string name="auth_other_device_unreachable">The other device does not answer. Are both in the same Wi-Fi, and is its sign-in page open?</string>
+
     <string name="perm_c2dm_receive_label">listen to C2DM messages</string>
     <string name="perm_c2dm_send_label">send C2DM messages to other apps</string>
-    <string name="perm_gtalk_svc_label">exchange messages and receive sync notifications from Google servers</string>
     <string name="perm_extended_access_label">Extended access to Google services</string>
 
     <string name="service_name_checkin">Google device registration</string>
@@ -88,8 +106,18 @@ This can take a couple of minutes."</string>
     <string name="pref_gcm_switcher_title">Receive push notifications</string>
     <string name="pref_gcm_enable_mcs_summary">Cloud Messaging is a push notification provider used by many third-party applications. To use it you must enable device registration.</string>
 
+    <string name="pref_remove_account">Remove account</string>
+    <string name="pref_sign_in_again">Sign in again</string>
+    <string name="pref_sign_in_again_summary">If apps can no longer use this account</string>
+    <string name="pref_register_now">Register now</string>
+    <string name="pref_remove_account_question">Remove this account from microG? Apps on this device can then no longer use it.</string>
+
+    <string name="about_unofficial">Unofficial: based on microG GmsCore and Vanced microG, but neither made nor endorsed by the microG Project, Team Vanced or Google. Changes by DavidCGranger. Apache License 2.0.</string>
+    <string name="about_licenses">Licenses</string>
     <string name="pref_about_title">About Vanced microG</string>
     <string name="pref_cast_double_fix">Cast duplication fix</string>
+    <string name="pref_dns_fallback">Allow unencrypted DNS</string>
+    <string name="pref_dns_fallback_summary">If none of the encrypted DNS services (Google, Cloudflare, Quad9) can be reached, ask the network\'s own DNS server. When disabled, microG has no connection then.</string>
     <string name="hideLauncherIcon">Hide icon from launcher</string>
 
     <string name="brand_spoof_button">Huawei</string>

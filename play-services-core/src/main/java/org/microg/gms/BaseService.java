@@ -21,7 +21,7 @@ import android.os.IBinder;
 import android.os.RemoteException;
 import android.util.Log;
 
-import androidx.lifecycle.LifecycleService;
+import org.microg.gms.common.lifecycle.LifecycleService;
 
 import com.google.android.gms.common.internal.GetServiceRequest;
 import com.google.android.gms.common.internal.IGmsCallbacks;

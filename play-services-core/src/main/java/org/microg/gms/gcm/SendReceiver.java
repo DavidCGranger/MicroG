@@ -23,14 +23,14 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 
-import androidx.legacy.content.WakefulBroadcastReceiver;
+import android.support.v4.content.WakefulBroadcastReceiver;
 
 public class SendReceiver extends WakefulBroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         if (intent.getExtras() == null) return;
         Bundle extras = intent.getExtras();
-        Log.d("GmsMcsSendRcvr", "original extras: " + extras);
+        Log.d("GmsMcsSendRcvr", "original extras: " + extras.keySet());
         for (String key : extras.keySet()) {
             if (key.startsWith("GOOG.") || key.startsWith("GOOGLE.")) {
                 extras.remove(key);

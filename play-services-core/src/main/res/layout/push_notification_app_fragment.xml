@@ -4,78 +4,55 @@
   ~ SPDX-License-Identifier: Apache-2.0
   -->
 
-<layout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
 
-    <data>
-
-        <variable
-            name="appName"
-            type="String" />
-
-        <variable
-            name="appIcon"
-            type="android.graphics.drawable.Drawable" />
-
-        <variable
-            name="callbacks"
-            type="org.microg.gms.ui.PushNotificationAppFragmentCallbacks" />
-    </data>
-
-    <LinearLayout
+    <RelativeLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:layout_height="wrap_content"
+        android:background="?attr/colorPrimary"
+        android:paddingLeft="?attr/listPreferredItemPaddingLeft"
+        android:paddingTop="24dp"
+        android:paddingRight="?attr/listPreferredItemPaddingRight"
+        android:paddingBottom="16dp">
 
-        <RelativeLayout
-            android:layout_width="match_parent"
+        <LinearLayout
+            android:id="@+id/app"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="?attr/colorPrimary"
-            android:paddingStart="?attr/listPreferredItemPaddingStart"
-            android:paddingLeft="?attr/listPreferredItemPaddingLeft"
-            android:paddingTop="24dp"
-            android:paddingEnd="?attr/listPreferredItemPaddingEnd"
-            android:paddingRight="?attr/listPreferredItemPaddingRight"
-            android:paddingBottom="16dp">
+            android:layout_centerHorizontal="true"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
 
-            <LinearLayout
+            <ImageView
+                android:id="@+id/icon"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:antialias="true"
+                android:scaleType="fitCenter"
+                tools:src="@android:drawable/sym_def_app_icon" />
+
+            <TextView
+                android:id="@+id/title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_centerHorizontal="true"
-                android:gravity="center_horizontal"
-                android:onClick='@{() -> callbacks.onAppClicked()}'
-                android:orientation="vertical">
+                android:layout_marginTop="8dp"
+                android:ellipsize="marquee"
+                android:gravity="center"
+                android:singleLine="false"
+                android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textSize="20sp"
+                tools:text="@tools:sample/lorem" />
+        </LinearLayout>
+    </RelativeLayout>
 
-                <ImageView
-                    android:id="@+id/icon"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:antialias="true"
-                    android:scaleType="fitCenter"
-                    android:src="@{appIcon}"
-                    tools:src="@android:mipmap/sym_def_app_icon" />
-
-                <TextView
-                    android:id="@+id/title"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:ellipsize="marquee"
-                    android:gravity="center"
-                    android:singleLine="false"
-                    android:text='@{appName}'
-                    android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="20sp"
-                    tools:text="@tools:sample/lorem" />
-            </LinearLayout>
-        </RelativeLayout>
-
-        <androidx.fragment.app.FragmentContainerView
-            android:id="@+id/sub_preferences"
-            android:name="org.microg.gms.ui.PushNotificationAppPreferencesFragment"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"/>
-    </LinearLayout>
-</layout>
+    <FrameLayout
+        android:id="@+id/sub_preferences"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"/>
+</LinearLayout>

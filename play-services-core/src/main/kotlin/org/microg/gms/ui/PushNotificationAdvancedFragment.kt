@@ -6,10 +6,9 @@ package org.microg.gms.ui
 
 import android.annotation.SuppressLint
 import android.os.Bundle
-import androidx.lifecycle.lifecycleScope
-import androidx.preference.ListPreference
-import androidx.preference.Preference
-import androidx.preference.PreferenceFragmentCompat
+import android.support.v7.preference.ListPreference
+import android.support.v7.preference.Preference
+import android.support.v7.preference.PreferenceFragmentCompat
 import com.mgoogle.android.gms.R
 import org.microg.gms.gcm.GcmPrefs
 import org.microg.gms.gcm.getGcmServiceInfo
@@ -27,14 +26,14 @@ class PushNotificationAdvancedFragment : PreferenceFragmentCompat() {
 
     @SuppressLint("RestrictedApi")
     override fun onBindPreferences() {
-        networkMobile = preferenceScreen.findPreference(GcmPrefs.PREF_NETWORK_MOBILE) ?: networkMobile
-        networkWifi = preferenceScreen.findPreference(GcmPrefs.PREF_NETWORK_WIFI) ?: networkWifi
-        networkRoaming = preferenceScreen.findPreference(GcmPrefs.PREF_NETWORK_ROAMING) ?: networkRoaming
-        networkOther = preferenceScreen.findPreference(GcmPrefs.PREF_NETWORK_OTHER) ?: networkOther
+        networkMobile = preferenceScreen.find(GcmPrefs.PREF_NETWORK_MOBILE) ?: networkMobile
+        networkWifi = preferenceScreen.find(GcmPrefs.PREF_NETWORK_WIFI) ?: networkWifi
+        networkRoaming = preferenceScreen.find(GcmPrefs.PREF_NETWORK_ROAMING) ?: networkRoaming
+        networkOther = preferenceScreen.find(GcmPrefs.PREF_NETWORK_OTHER) ?: networkOther
 
         networkMobile.onPreferenceChangeListener = Preference.OnPreferenceChangeListener { _, newValue ->
             val appContext = requireContext().applicationContext
-            lifecycleScope.launchWhenResumed {
+            launch {
                 (newValue as? String)?.toIntOrNull()?.let {
                     setGcmServiceConfiguration(requireContext(), getGcmServiceInfo(appContext).configuration.copy(mobile = it))
                 }
@@ -44,7 +43,7 @@ class PushNotificationAdvancedFragment : PreferenceFragmentCompat() {
         }
         networkWifi.onPreferenceChangeListener = Preference.OnPreferenceChangeListener { _, newValue ->
             val appContext = requireContext().applicationContext
-            lifecycleScope.launchWhenResumed {
+            launch {
                 (newValue as? String)?.toIntOrNull()?.let {
                     setGcmServiceConfiguration(appContext, getGcmServiceInfo(requireContext()).configuration.copy(wifi = it))
                 }
@@ -54,7 +53,7 @@ class PushNotificationAdvancedFragment : PreferenceFragmentCompat() {
         }
         networkRoaming.onPreferenceChangeListener = Preference.OnPreferenceChangeListener { _, newValue ->
             val appContext = requireContext().applicationContext
-            lifecycleScope.launchWhenResumed {
+            launch {
                 (newValue as? String)?.toIntOrNull()?.let {
                     setGcmServiceConfiguration(appContext, getGcmServiceInfo(requireContext()).configuration.copy(roaming = it))
                 }
@@ -64,7 +63,7 @@ class PushNotificationAdvancedFragment : PreferenceFragmentCompat() {
         }
         networkOther.onPreferenceChangeListener = Preference.OnPreferenceChangeListener { _, newValue ->
             val appContext = requireContext().applicationContext
-            lifecycleScope.launchWhenResumed {
+            launch {
                 (newValue as? String)?.toIntOrNull()?.let {
                     setGcmServiceConfiguration(appContext, getGcmServiceInfo(requireContext()).configuration.copy(other = it))
                 }
@@ -81,7 +80,7 @@ class PushNotificationAdvancedFragment : PreferenceFragmentCompat() {
 
     private fun updateContent() {
         val appContext = requireContext().applicationContext
-        lifecycleScope.launchWhenResumed {
+        launch {
             val serviceInfo = getGcmServiceInfo(appContext)
             networkMobile.value = serviceInfo.configuration.mobile.toString()
             networkMobile.summary = getSummaryString(serviceInfo.configuration.mobile, serviceInfo.learntMobileInterval)

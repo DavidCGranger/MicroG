@@ -7,7 +7,7 @@ apply plugin: 'com.squareup.wire'
 apply plugin: 'kotlin'
 
 dependencies {
-    implementation "com.squareup.wire:wire-runtime:3.6.1"
+    implementation "com.squareup.wire:wire-runtime:7.2.2"
 }
 
 wire {
@@ -17,13 +17,16 @@ wire {
 }
 
 sourceSets {
-    main.java.srcDirs += "$buildDir/generated/source/wire"
+    main.java.srcDirs += "${layout.buildDirectory.get()}/generated/source/wire"
 }
 
-compileKotlin {
-    kotlinOptions.jvmTarget = 1.8
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
 }
 
-compileTestKotlin {
-    kotlinOptions.jvmTarget = 1.8
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_1_8
+    }
 }

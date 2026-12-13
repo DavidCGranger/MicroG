@@ -14,8 +14,7 @@
   ~ limitations under the License.
   -->
 
-<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
     <PreferenceCategory android:title="@string/prefcat_google_services">
         <Preference
             android:icon="@drawable/ic_add_account"
@@ -25,6 +24,11 @@
                 android:targetClass="org.microg.gms.auth.login.LoginActivity"
                 android:targetPackage="com.mgoogle.android.gms" />
         </Preference>
+        <Preference
+            android:icon="@drawable/ic_add_account"
+            android:key="pref_other_device"
+            android:summary="@string/pref_other_device_summary"
+            android:title="@string/pref_other_device_title" />
         <Preference
             android:icon="@drawable/ic_device_login"
             android:key="pref_checkin"
@@ -36,8 +40,7 @@
         <Preference
             android:icon="@drawable/dots_horizontal"
             android:key="pref_google_more"
-            android:title="@string/pref_more_settings"
-            app:isPreferenceVisible="false">
+            android:title="@string/pref_more_settings">
             <intent
                 android:targetClass="org.microg.gms.ui.GoogleMoreFragment$AsActivity"
                 android:targetPackage="com.mgoogle.android.gms" />
@@ -49,10 +52,17 @@
             android:summary="@string/pref_cast_double_fix_summary"
             android:defaultValue="false"/>
         <SwitchPreferenceCompat
+            android:key="network_dns_fallback"
+            android:title="@string/pref_dns_fallback"
+            android:icon="@drawable/ic_dns"
+            android:summary="@string/pref_dns_fallback_summary"
+            android:persistent="false"
+            android:defaultValue="true"/>
+        <SwitchPreferenceCompat
             android:key="hideLauncherIcon"
             android:title="@string/hideLauncherIcon"
             android:icon="@drawable/ic_baseline_hide_source_24"
-            android:defaultValue="true"/>
+            android:defaultValue="false"/>
     </PreferenceCategory>
     <PreferenceCategory android:layout="@layout/preference_category_no_label">
         <Preference

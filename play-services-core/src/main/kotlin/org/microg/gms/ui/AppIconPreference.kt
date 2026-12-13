@@ -9,8 +9,8 @@ import android.content.Context
 import android.util.AttributeSet
 import android.util.DisplayMetrics
 import android.widget.ImageView
-import androidx.preference.Preference
-import androidx.preference.PreferenceViewHolder
+import android.support.v7.preference.Preference
+import android.support.v7.preference.PreferenceViewHolder
 
 class AppIconPreference : Preference {
     constructor(context: Context?, attrs: AttributeSet?, defStyleAttr: Int, defStyleRes: Int) : super(

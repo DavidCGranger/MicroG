@@ -15,41 +15,39 @@
  */
 
 apply plugin: 'com.android.library'
-apply plugin: 'kotlin-android'
 
 dependencies {
-    api "org.microg:safe-parcel:1.7.0"
+    api "org.microg:safe-parcel:1.7.1"
 
-    implementation 'androidx.annotation:annotation:1.3.0'
-    implementation 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.4.32'
+    implementation "com.android.support:support-annotations:$supportVersion"
+    implementation "org.jetbrains.kotlin:kotlin-stdlib:$kotlinVersion"
 }
 
 android {
-    compileSdkVersion androidCompileSdk
-    buildToolsVersion "30.0.3"
+    compileSdk = androidCompileSdk
 
-    aidlPackageWhiteList "com/google/android/gms/common/api/Status.aidl"
-    aidlPackageWhiteList "com/google/android/gms/common/internal/ICancelToken.aidl"
-    aidlPackageWhiteList "com/google/android/gms/common/server/FavaDiagnosticsEntity.aidl"
-    aidlPackageWhiteList "com/google/android/gms/dynamic/IObjectWrapper.aidl"
+    aidlPackagedList += "com/google/android/gms/common/api/Status.aidl"
+    aidlPackagedList += "com/google/android/gms/common/internal/ICancelToken.aidl"
+    aidlPackagedList += "com/google/android/gms/common/server/FavaDiagnosticsEntity.aidl"
+    aidlPackagedList += "com/google/android/gms/dynamic/IObjectWrapper.aidl"
 
     defaultConfig {
-        minSdkVersion androidMinSdk
-        targetSdkVersion androidTargetSdk
+        minSdk = androidMinSdk
         buildConfigField "int", "VERSION_CODE", "$appVersionCode"
     }
 
-    buildFeatures {
-        viewBinding = true
-    }
-
     sourceSets {
-        main.java.srcDirs += 'src/main/kotlin'
+        main.kotlin.srcDirs += 'src/main/kotlin'
     }
 
     compileOptions {
-        sourceCompatibility = 1.8
-        targetCompatibility = 1.8
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
     }
-    namespace 'org.microg.gms.basement'
+    namespace = 'org.microg.gms.basement'
+
+    buildFeatures {
+        aidl = true
+        buildConfig = true
+    }
 }

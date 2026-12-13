@@ -4,9 +4,16 @@
  */
 
 buildscript {
-    ext.androidMinSdk = 15
-    ext.androidTargetSdk = 30
+    ext.androidMinSdk = 3
+    ext.androidTargetSdk = 37
     ext.androidCompileSdk = 33
+    // The app's: its manifest needs 34's attributes. (The aidl tool takes 34's second class named
+    // Location for the first, so not for the API modules.)
+    ext.androidCompileSdkApp = 34
+    // As network-gmscore.jar has it (tools/libraries).
+    ext.kotlinVersion = '2.5.0'
+    // The last support libraries for Android 2.2 (24.2 on: 2.3); AndroidX needs 4.0.
+    ext.supportVersion = '24.1.1'
 
     repositories {
         google()
@@ -14,9 +21,9 @@ buildscript {
     }
 
     dependencies {
-        classpath 'com.android.tools.build:gradle:7.4.2'
-        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.6.21'
-        classpath "com.squareup.wire:wire-gradle-plugin:3.2.2"
+        classpath 'com.android.tools.build:gradle:9.5.3'
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion"
+        classpath 'com.squareup.wire:wire-gradle-plugin:7.2.2'
     }
 }
 
@@ -30,17 +37,31 @@ allprojects {
 
     configurations.all {
         resolutionStrategy {
-            force 'androidx.lifecycle:lifecycle-runtime-ktx:2.4.0'
-            force 'androidx.lifecycle:lifecycle-runtime:2.4.0'
-            force 'androidx.lifecycle:lifecycle-viewmodel:2.4.0'
-            force 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.4.0'
+            force "com.android.support:support-annotations:$supportVersion"
         }
     }
 }
 
 subprojects {
     repositories {
-        jcenter()
         google()
+        mavenCentral()
+    }
+
+    // (There are no tests that run on a device, and the libraries for making them need newer Androids.)
+    // Kotlin's library is the one in network-gmscore.jar (tools/libraries): nothing newer may be used.
+    configurations.matching { it.name ==~ /(debug|release).*Classpath/ }.configureEach {
+        resolutionStrategy.eachDependency {
+            if (requested.group == 'org.jetbrains.kotlin' && requested.name.startsWith('kotlin-stdlib')) useVersion kotlinVersion
+        }
+    }
+
+    plugins.withId('com.android.base') {
+        // Told, but no error: Froyo puts something else in place of much that is newer, and check...OldApi, which is part of
+        // every build of the app, looks at what is left.
+        android.lint.informational.add('NewApi')
+        androidComponents.beforeVariants(androidComponents.selector().all()) { variant ->
+            if (variant.hasProperty('enableAndroidTest')) variant.enableAndroidTest = false
+        }
     }
 }

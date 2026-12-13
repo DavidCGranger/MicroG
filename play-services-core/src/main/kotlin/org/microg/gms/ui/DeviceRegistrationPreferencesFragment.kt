@@ -6,18 +6,18 @@
 package org.microg.gms.ui
 
 import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.Intent
+import android.content.ActivityNotFoundException
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.text.format.DateUtils
 import android.util.Log
-import androidx.activity.result.ActivityResultLauncher
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.lifecycle.lifecycleScope
-import androidx.preference.ListPreference
-import androidx.preference.Preference
-import androidx.preference.PreferenceCategory
-import androidx.preference.PreferenceFragmentCompat
+import android.support.v7.preference.ListPreference
+import android.support.v7.preference.Preference
+import android.support.v7.preference.PreferenceCategory
+import android.support.v7.preference.PreferenceFragmentCompat
 import com.mgoogle.android.gms.R
 import org.microg.gms.checkin.getCheckinServiceInfo
 import org.microg.gms.profile.ProfileManager
@@ -39,11 +39,10 @@ class DeviceRegistrationPreferencesFragment : PreferenceFragmentCompat() {
     private lateinit var androidId: Preference
     private val handler = Handler()
     private val updateRunnable = Runnable { updateStatus() }
-    private lateinit var profileFileImport: ActivityResultLauncher<String>
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        profileFileImport = registerForActivityResult(ActivityResultContracts.GetContent(), this::onFileSelected)
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQUEST_PROFILE && resultCode == Activity.RESULT_OK) onFileSelected(data?.data)
     }
 
     private fun onFileSelected(uri: Uri?) {
@@ -71,12 +70,12 @@ class DeviceRegistrationPreferencesFragment : PreferenceFragmentCompat() {
 
     @SuppressLint("RestrictedApi")
     override fun onBindPreferences() {
-        deviceProfile = preferenceScreen.findPreference("pref_device_profile") ?: deviceProfile
-        importProfile = preferenceScreen.findPreference("pref_device_profile_import") ?: importProfile
-        serial = preferenceScreen.findPreference("pref_device_serial") ?: serial
-        statusCategory = preferenceScreen.findPreference("prefcat_device_registration_status") ?: statusCategory
-        status = preferenceScreen.findPreference("pref_device_registration_status") ?: status
-        androidId = preferenceScreen.findPreference("pref_device_registration_android_id") ?: androidId
+        deviceProfile = preferenceScreen.find("pref_device_profile") ?: deviceProfile
+        importProfile = preferenceScreen.find("pref_device_profile_import") ?: importProfile
+        serial = preferenceScreen.find("pref_device_serial") ?: serial
+        statusCategory = preferenceScreen.find("prefcat_device_registration_status") ?: statusCategory
+        status = preferenceScreen.find("pref_device_registration_status") ?: status
+        androidId = preferenceScreen.find("pref_device_registration_android_id") ?: androidId
 
         deviceProfile.setOnPreferenceChangeListener { _, newValue ->
             ProfileManager.setProfile(requireContext(), newValue as String? ?: PROFILE_AUTO)
@@ -84,7 +83,12 @@ class DeviceRegistrationPreferencesFragment : PreferenceFragmentCompat() {
             true
         }
         importProfile.setOnPreferenceClickListener {
-            profileFileImport.launch("text/xml")
+            val choose = Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("text/xml")
+            try {
+                startActivityForResult(choose, REQUEST_PROFILE)
+            } catch (e: ActivityNotFoundException) {
+                Log.w(TAG, e)
+            }
             true
         }
     }
@@ -139,7 +143,7 @@ class DeviceRegistrationPreferencesFragment : PreferenceFragmentCompat() {
         handler.removeCallbacks(updateRunnable)
         handler.postDelayed(updateRunnable, UPDATE_INTERVAL)
         val appContext = requireContext().applicationContext
-        lifecycleScope.launchWhenResumed {
+        launch {
             configureProfilePreference()
             serial.summary = ProfileManager.getSerial(appContext)
             val serviceInfo = getCheckinServiceInfo(appContext)
@@ -160,5 +164,6 @@ class DeviceRegistrationPreferencesFragment : PreferenceFragmentCompat() {
 
     companion object {
         private const val UPDATE_INTERVAL = 1000L
+        private const val REQUEST_PROFILE = 1
     }
 }

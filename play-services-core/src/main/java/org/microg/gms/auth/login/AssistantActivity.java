@@ -25,7 +25,7 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 
-import androidx.annotation.StringRes;
+import android.support.annotation.StringRes;
 
 import com.mgoogle.android.gms.R;
 
@@ -33,37 +33,31 @@ public abstract class AssistantActivity extends Activity {
     private static final int TITLE_MIN_HEIGHT = 64;
     private static final double TITLE_WIDTH_FACTOR = (8.0 / 18.0);
 
+    private boolean lowTitle;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.login_assistant);
         formatTitle();
-        findViewById(R.id.spoof_button).setOnClickListener(v -> onHuaweiButtonClicked());
         findViewById(R.id.next_button).setOnClickListener(v -> onNextButtonClicked());
         findViewById(R.id.back_button).setOnClickListener(v -> onBackButtonClicked());
     }
 
+    /** A low title on any screen, for a page that needs the room. */
+    protected void setLowTitle() {
+        lowTitle = true;
+        formatTitle();
+    }
+
     @SuppressLint("WrongViewCast")
     private void formatTitle() {
-        if (getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT) {
+        if (!lowTitle && getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT) {
             double widthPixels = (double) (getResources().getDisplayMetrics().widthPixels);
             findViewById(R.id.title_container).getLayoutParams().height =
                     (int) (dpToPx(TITLE_MIN_HEIGHT) + (TITLE_WIDTH_FACTOR * widthPixels));
         } else {
             findViewById(R.id.title_container).getLayoutParams().height = dpToPx(TITLE_MIN_HEIGHT);
-        }
-    }
-
-    public void setSpoofButtonText(@StringRes int res) {
-        setSpoofButtonText(getText(res));
-    }
-
-    public void setSpoofButtonText(CharSequence text) {
-        if (text == null) {
-            findViewById(R.id.spoof_button).setVisibility(View.GONE);
-        } else {
-            findViewById(R.id.spoof_button).setVisibility(View.VISIBLE);
-            ((Button) findViewById(R.id.spoof_button)).setText(text);
         }
     }
 
@@ -91,10 +85,6 @@ public abstract class AssistantActivity extends Activity {
             findViewById(R.id.back_button).setVisibility(View.VISIBLE);
             ((Button) findViewById(R.id.back_button)).setText(text);
         }
-    }
-
-    protected void onHuaweiButtonClicked() {
-
     }
 
     protected void onNextButtonClicked() {

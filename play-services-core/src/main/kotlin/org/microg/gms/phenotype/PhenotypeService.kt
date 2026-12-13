@@ -5,6 +5,7 @@
 
 package org.microg.gms.phenotype
 
+import android.os.Bundle
 import android.os.Parcel
 import android.util.Log
 import com.google.android.gms.common.api.Status
@@ -21,7 +22,7 @@ private const val TAG = "GmsPhenotypeSvc"
 
 class PhenotypeService : BaseService(TAG, GmsService.PHENOTYPE) {
     override fun handleServiceRequest(callback: IGmsCallbacks, request: GetServiceRequest?, service: GmsService?) {
-        callback.onPostInitComplete(0, PhenotypeServiceImpl().asBinder(), null)
+        callback.onPostInitComplete(0, PhenotypeServiceImpl().asBinder(), Bundle())
     }
 }
 

@@ -74,7 +74,7 @@ public class McsOutputStream extends Thread implements Handler.Callback, Closeab
         switch (msg.what) {
             case MSG_OUTPUT:
                 try {
-                    Log.d(TAG, "Outgoing message: " + msg.obj);
+                    Log.d(TAG, "Outgoing message: " + msg.obj.getClass().getSimpleName());
                     writeInternal((Message) msg.obj, msg.arg1);
                     mainHandler.dispatchMessage(mainHandler.obtainMessage(MSG_OUTPUT_DONE, msg.arg1, msg.arg2, msg.obj));
                 } catch (IOException e) {

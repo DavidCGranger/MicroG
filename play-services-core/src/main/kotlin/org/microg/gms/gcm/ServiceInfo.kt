@@ -9,6 +9,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.os.Build
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -50,10 +51,18 @@ class ServiceInfoReceiver : BroadcastReceiver() {
     }
 }
 
+// (Lint does not see that the flag is given where there is one.)
+@android.annotation.SuppressLint("UnspecifiedRegisterReceiverFlag")
 private suspend fun sendToServiceInfoReceiver(intent: Intent, context: Context): ServiceInfo = suspendCoroutine {
-    context.registerReceiver(object : BroadcastReceiver() {
+    val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            context.unregisterReceiver(this)
+            try {
+                context.unregisterReceiver(this)
+            } catch (e: IllegalArgumentException) {
+                // A second response, or the page that asked is closed: Android removed the receiver.
+                Log.w(TAG, e)
+                return
+            }
             val serviceInfo = try {
                 intent.getSerializableExtra(EXTRA_SERVICE_INFO) as ServiceInfo
             } catch (e: Exception) {
@@ -66,7 +75,13 @@ private suspend fun sendToServiceInfoReceiver(intent: Intent, context: Context):
                 Log.w(TAG, e)
             }
         }
-    }, IntentFilter(ACTION_SERVICE_INFO_RESPONSE))
+    }
+    // (Android 14 on wants it said that only this app sends the response.)
+    if (Build.VERSION.SDK_INT >= 33) {
+        context.registerReceiver(receiver, IntentFilter(ACTION_SERVICE_INFO_RESPONSE), Context.RECEIVER_NOT_EXPORTED)
+    } else {
+        context.registerReceiver(receiver, IntentFilter(ACTION_SERVICE_INFO_RESPONSE))
+    }
     try {
         context.sendOrderedBroadcast(intent, null)
     } catch (e: Exception) {

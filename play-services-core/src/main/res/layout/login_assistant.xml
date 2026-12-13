@@ -18,7 +18,8 @@
     android:id="@+id/auth_root"
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="fill_parent"
-    android:layout_height="fill_parent">
+    android:layout_height="fill_parent"
+    android:fitsSystemWindows="true">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -38,7 +39,10 @@
                 android:layout_alignParentBottom="true"
                 android:layout_marginLeft="20dp"
                 android:layout_marginRight="20dp"
-                android:padding="18dp"
+                android:paddingBottom="14dp"
+                android:paddingLeft="18dp"
+                android:paddingRight="18dp"
+                android:paddingTop="14dp"
                 android:text="@string/just_a_sec"
                 android:textColor="@color/primary_text_default_material_dark"
                 android:textSize="24sp"/>
@@ -67,6 +71,7 @@
 
             <Button
                 android:id="@+id/back_button"
+                android:visibility="gone"
                 style="?attr/buttonBarNegativeButtonStyle"
                 android:layout_width="wrap_content"
                 android:layout_height="48dip"
@@ -76,27 +81,13 @@
                 android:paddingLeft="38dp"
                 android:paddingRight="38dp"
                 android:textAllCaps="true"
+                android:textColor="@color/login_blue_theme_primary_dark"
                 android:textAppearance="@style/TextAppearance.AppCompat.Body1"
                 android:textSize="16sp"/>
 
             <Button
-                android:id="@+id/spoof_button"
-                style="?attr/buttonBarPositiveButtonStyle"
-                android:layout_width="wrap_content"
-                android:layout_height="48dip"
-                android:layout_alignParentEnd="true"
-                android:layout_alignParentRight="true"
-                android:layout_centerVertical="true"
-                android:layout_marginEnd="90dp"
-                android:layout_marginRight="90dp"
-                android:paddingLeft="38dp"
-                android:paddingRight="38dp"
-                android:textAllCaps="true"
-                android:textAppearance="@style/TextAppearance.AppCompat.Body1"
-                android:textSize="16sp" />
-
-            <Button
                 android:id="@+id/next_button"
+                android:visibility="gone"
                 style="?attr/buttonBarPositiveButtonStyle"
                 android:layout_width="wrap_content"
                 android:layout_height="48dip"
@@ -106,6 +97,7 @@
                 android:paddingLeft="38dp"
                 android:paddingRight="38dp"
                 android:textAllCaps="true"
+                android:textColor="@color/login_blue_theme_primary_dark"
                 android:textAppearance="@style/TextAppearance.AppCompat.Body1"
                 android:textSize="16sp"/>
         </RelativeLayout>

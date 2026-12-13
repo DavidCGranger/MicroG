@@ -16,22 +16,40 @@
 
 package org.microg.gms.ui;
 
-import androidx.fragment.app.Fragment;
+import android.content.Intent;
+import android.support.v4.app.Fragment;
+
+import com.mgoogle.android.gms.R;
 
 import org.microg.tools.ui.AbstractAboutFragment;
 import org.microg.tools.ui.AbstractSettingsActivity;
 
+import java.io.IOException;
 import java.util.List;
 
 public class AboutFragment extends AbstractAboutFragment {
 
     @Override
-    protected void collectLibraries(List<AbstractAboutFragment.Library> libraries) {
-        libraries.add(new AbstractAboutFragment.Library("de.hdodenhof.circleimageview", "CircleImageView", "Apache License 2.0, Henning Dodenhof"));
-        libraries.add(new AbstractAboutFragment.Library("su.litvak.chromecast.api.v2", "ChromeCast Java API v2", "Apache License 2.0, Vitaly Litvak"));
-        libraries.add(new AbstractAboutFragment.Library("org.conscrypt", "Conscrypt", "Apache License 2.0, The Android Open Source Project"));
-        libraries.add(new AbstractAboutFragment.Library("org.microg.safeparcel", "SafeParcel", "Apache License 2.0, microG Team"));
-        libraries.add(new AbstractAboutFragment.Library("com.squareup.wire", "Wire Protocol Buffers", "Apache License 2.0, Square Inc."));
+    protected String getSummary() {
+        return getString(R.string.about_unofficial);
+    }
+
+    @Override
+    protected void openLicense(Library library) {
+        startActivity(new Intent(getContext(), LicensesActivity.class)
+                .putExtra(LicensesActivity.EXTRA_LIBRARY, library.getName().equals(getAppName()) ? "" : library.getName()));
+    }
+
+    @Override
+    protected void collectLibraries(List<Library> libraries) {
+        try {
+            for (Licenses.Library library : Licenses.read(getContext())) {
+                libraries.add(library.name.length() == 0 ? new Library(getAppName(), library.license)
+                        : new Library(library.name, library.copyright + "\n" + library.license));
+            }
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     public static class AsActivity extends AbstractSettingsActivity {

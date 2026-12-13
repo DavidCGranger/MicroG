@@ -21,20 +21,23 @@ import android.util.Log;
 
 import org.microg.gms.common.DeviceConfiguration;
 import org.microg.gms.common.DeviceIdentifier;
+import org.microg.gms.common.Http;
 import org.microg.gms.common.PhoneInfo;
 import org.microg.gms.common.Utils;
 import org.microg.gms.profile.Build;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Random;
 import java.util.TimeZone;
 import java.util.zip.GZIPInputStream;
@@ -48,32 +51,34 @@ public class CheckinClient {
     private static final String SERVICE_URL = "https://android.clients.google.com/checkin";
     
     public static CheckinResponse request(CheckinRequest request) throws IOException {
-        HttpURLConnection connection = (HttpURLConnection) new URL(SERVICE_URL).openConnection();
-        connection.setRequestMethod("POST");
-        connection.setDoInput(true);
-        connection.setDoOutput(true);
-        connection.setRequestProperty("Content-type", "application/x-protobuffer");
-        connection.setRequestProperty("Content-Encoding", "gzip");
-        connection.setRequestProperty("Accept-Encoding", "gzip");
-        connection.setRequestProperty("User-Agent", "Android-Checkin/2.0 (vbox86p JLS36G); gzip");
+        Map<String, String> headers = new LinkedHashMap<>();
+        headers.put("Content-Type", "application/x-protobuffer");
+        headers.put("Content-Encoding", "gzip");
+        headers.put("Accept-Encoding", "gzip");
+        headers.put("User-Agent", "Android-Checkin/2.0 (vbox86p JLS36G); gzip");
 
-        Log.d(TAG, "-- Request --\n" + request);
-        OutputStream os = new GZIPOutputStream(connection.getOutputStream());
+        Log.d(TAG, "Checking in with " + request.accountCookie.size() / 2 + " accounts");
+        ByteArrayOutputStream body = new ByteArrayOutputStream();
+        OutputStream os = new GZIPOutputStream(body);
         os.write(request.encode());
         os.close();
 
-        if (connection.getResponseCode() != 200) {
+        Http.Answer answer = Http.request("POST", SERVICE_URL, headers, body.toByteArray());
+        if (answer.code != 200) {
+            String error = answer.message;
             try {
-                throw new IOException(new String(Utils.readStreamToEnd(new GZIPInputStream(connection.getErrorStream()))));
-            } catch (Exception e) {
-                throw new IOException(connection.getResponseMessage(), e);
+                error = new String(Utils.readStreamToEnd(unzip(answer.body)));
+            } catch (IOException e) {
+                // (Not compressed.)
             }
+            throw new IOException(error);
         }
+        return CheckinResponse.ADAPTER.decode(unzip(answer.body));
+    }
 
-        InputStream is = connection.getInputStream();
-        CheckinResponse response = CheckinResponse.ADAPTER.decode(new GZIPInputStream(is));
-        is.close();
-        return response;
+    /** All at once: Android 1.5's decompression failed on an answer that came in pieces. */
+    private static InputStream unzip(byte[] data) throws IOException {
+        return new GZIPInputStream(new ByteArrayInputStream(data), data.length + 1);
     }
 
     public static CheckinRequest makeRequest(Context context, DeviceConfiguration deviceConfiguration,
@@ -102,7 +107,7 @@ public class CheckinClient {
                         .cellOperator(phoneInfo.cellOperator)
                         .event(Collections.singletonList(new CheckinRequest.Checkin.Event.Builder()
                                 .tag(checkinInfo.getAndroidId() == 0 ? "event_log_start" : "system_update")
-                                .value(checkinInfo.getAndroidId() == 0 ? null : "1536,0,-1,NULL")
+                                .value_(checkinInfo.getAndroidId() == 0 ? null : "1536,0,-1,NULL")
                                 .timeMs(new Date().getTime())
                                 .build()))
                         .lastCheckinMs(checkinInfo.getLastCheckin())

@@ -9,30 +9,24 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.fragment.app.Fragment
-import androidx.lifecycle.lifecycleScope
+import android.support.v4.app.Fragment
 import com.mgoogle.android.gms.R
-import com.mgoogle.android.gms.databinding.DeviceRegistrationFragmentBinding
 import org.microg.gms.checkin.ServiceInfo
 import org.microg.gms.checkin.getCheckinServiceInfo
 import org.microg.gms.checkin.setCheckinServiceConfiguration
 
-class DeviceRegistrationFragment : Fragment(R.layout.device_registration_fragment) {
-    private lateinit var binding: DeviceRegistrationFragmentBinding
+class DeviceRegistrationFragment : Fragment() {
+    private lateinit var switchBar: PreferenceSwitchBar
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
-        binding = DeviceRegistrationFragmentBinding.inflate(inflater, container, false)
-        binding.switchBarCallback = object : PreferenceSwitchBarCallback {
-            override fun onChecked(newStatus: Boolean) {
-                setEnabled(newStatus)
-            }
-        }
-        return binding.root
+        val view = inflater.inflate(R.layout.device_registration_fragment, container, false)
+        switchBar = PreferenceSwitchBar(view, R.string.pref_switcher_title) { setEnabled(it) }
+        return view
     }
 
     fun setEnabled(newStatus: Boolean) {
         val appContext = requireContext().applicationContext
-        lifecycleScope.launchWhenResumed {
+        launch {
             val info = getCheckinServiceInfo(appContext)
             val newConfiguration = info.configuration.copy(enabled = newStatus)
             setCheckinServiceConfiguration(appContext, newConfiguration)
@@ -41,14 +35,19 @@ class DeviceRegistrationFragment : Fragment(R.layout.device_registration_fragmen
     }
 
     private fun displayServiceInfo(serviceInfo: ServiceInfo) {
-        binding.checkinEnabled = serviceInfo.configuration.enabled
+        switchBar.checked = serviceInfo.configuration.enabled
     }
 
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        addChild(R.id.sub_preferences) { DeviceRegistrationPreferencesFragment() }
+    }
 
     override fun onResume() {
         super.onResume()
         val appContext = requireContext().applicationContext
-        lifecycleScope.launchWhenResumed {
+        launch {
             displayServiceInfo(getCheckinServiceInfo(appContext))
         }
     }

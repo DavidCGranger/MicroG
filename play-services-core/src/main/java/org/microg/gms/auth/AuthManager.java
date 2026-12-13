@@ -27,10 +27,12 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.util.Log;
 
+import org.microg.gms.common.Constants;
 import org.microg.gms.common.PackageUtils;
 import org.microg.mgms.settings.SettingsContract;
 
 import java.io.IOException;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class AuthManager {
 
@@ -38,6 +40,11 @@ public class AuthManager {
     public static final String PERMISSION_TREE_BASE = "com.mgoogle.android.googleapps.permission.GOOGLE_AUTH.";
     public static final String PREF_AUTH_VISIBLE = SettingsContract.Auth.VISIBLE;
     public static final int ONE_HOUR_IN_SECONDS = 60 * 60;
+    /** What YouTube up to 4.1 asks for, a service of Google's old ClientLogin, and the access it is today. */
+    private static final String SERVICE_YOUTUBE = "youtube";
+    private static final String SCOPE_YOUTUBE = "oauth2:https://www.googleapis.com/auth/youtube https://www.googleapis.com/auth/plus.me";
+    /** One lock for each account, app and service. */
+    private static final ConcurrentHashMap<String, Object> REQUESTS = new ConcurrentHashMap<>();
 
     private final Context context;
     private final String accountName;
@@ -63,7 +70,7 @@ public class AuthManager {
             packageName = "com.google.android.apps.photos";
         }
         this.packageName = packageName;
-        this.service = service;
+        this.service = SERVICE_YOUTUBE.equals(service) ? SCOPE_YOUTUBE : service;
     }
 
     public String getAccountType() {
@@ -87,6 +94,9 @@ public class AuthManager {
     public String getPackageSignature() {
         if (packageSignature == null)
             packageSignature = PackageUtils.firstSignatureDigest(context, packageName);
+        // (This app's own requests, on a device without Google's package.)
+        if (packageSignature == null && Constants.GMS_PACKAGE_NAME.equals(packageName))
+            packageSignature = Constants.GMS_PACKAGE_SIGNATURE_SHA1;
         return packageSignature;
     }
 
@@ -202,7 +212,21 @@ public class AuthManager {
         }
     }
 
+    /**
+     * A token, stored or from Google. The same one asked for several times at once (apps do at their
+     * start) is fetched once; the others then find it stored.
+     */
     public AuthResponse requestAuth(boolean legacy) throws IOException {
+        if (service.startsWith("weblogin:")) return requestAuthNow(legacy); // (never stored)
+        String key = accountName + "\n" + buildTokenKey();
+        Object lock = new Object();
+        Object other = REQUESTS.putIfAbsent(key, lock);
+        synchronized (other != null ? other : lock) {
+            return requestAuthNow(legacy);
+        }
+    }
+
+    private AuthResponse requestAuthNow(boolean legacy) throws IOException {
         if (service.equals(AuthConstants.SCOPE_GET_ACCOUNT_ID)) {
             AuthResponse response = new AuthResponse();
             response.accountId = response.auth = getAccountManager().getUserData(getAccount(), "GoogleUserId");

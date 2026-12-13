@@ -1,0 +1,16 @@
+plugins {
+    id 'java-library'
+}
+
+repositories {
+    google()
+    mavenCentral()
+}
+
+dependencies {
+    // (As in ../build.gradle.)
+    implementation 'com.android.tools.build:gradle-api:9.5.3'
+    // (What is here comes before ../build.gradle's: without it, the Android plugin's own, older Kotlin would compile.)
+    implementation 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.5.0'
+    implementation 'org.ow2.asm:asm:9.11.1'
+}

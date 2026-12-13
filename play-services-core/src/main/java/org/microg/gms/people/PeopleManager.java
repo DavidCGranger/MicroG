@@ -28,13 +28,13 @@ import org.json.JSONObject;
 import org.microg.gms.auth.AuthManager;
 import org.microg.gms.auth.AuthResponse;
 import org.microg.gms.common.Constants;
-import org.microg.gms.common.Utils;
+import org.microg.gms.common.Http;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.net.URL;
-import java.net.URLConnection;
+import java.util.HashMap;
+import java.util.Map;
 
 public class PeopleManager {
     private static final String TAG = "GmsPeopleManager";
@@ -60,9 +60,7 @@ public class PeopleManager {
         }
         if (!network) return null;
         try {
-            URLConnection conn = new URL(url).openConnection();
-            conn.setDoInput(true);
-            byte[] bytes = Utils.readStreamToEnd(conn.getInputStream());
+            byte[] bytes = get(url, new HashMap<>());
             FileOutputStream outputStream = new FileOutputStream(file);
             outputStream.write(bytes);
             outputStream.close();
@@ -74,6 +72,12 @@ public class PeopleManager {
 
     }
 
+    private static byte[] get(String url, Map<String, String> headers) throws IOException {
+        Http.Answer answer = Http.request("GET", url, headers, null);
+        if (answer.code != 200) throw new IOException(answer.message);
+        return answer.body;
+    }
+
     public static Bitmap getOwnerAvatarBitmap(Context context, String accountName, boolean network) {
         File avaterFile = getOwnerAvatarFile(context, accountName, network);
         if (avaterFile == null) return null;
@@ -82,10 +86,9 @@ public class PeopleManager {
 
     public static String loadUserInfo(Context context, Account account) {
         try {
-            URLConnection conn = new URL(USERINFO_URL).openConnection();
-            conn.addRequestProperty("Authorization", "Bearer " + getUserInfoAuthKey(context, account));
-            conn.setDoInput(true);
-            byte[] bytes = Utils.readStreamToEnd(conn.getInputStream());
+            Map<String, String> headers = new HashMap<>();
+            headers.put("Authorization", "Bearer " + getUserInfoAuthKey(context, account));
+            byte[] bytes = get(USERINFO_URL, headers);
             JSONObject info = new JSONObject(new String(bytes));
             ContentValues contentValues = new ContentValues();
             contentValues.put("account_name", account.name);

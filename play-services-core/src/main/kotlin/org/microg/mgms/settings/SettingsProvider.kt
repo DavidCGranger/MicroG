@@ -20,6 +20,7 @@ import org.microg.gms.gcm.GcmPrefs
 import org.microg.mgms.settings.SettingsContract.Auth
 import org.microg.mgms.settings.SettingsContract.CheckIn
 import org.microg.mgms.settings.SettingsContract.Gcm
+import org.microg.mgms.settings.SettingsContract.Network
 import org.microg.mgms.settings.SettingsContract.Profile
 import org.microg.mgms.settings.SettingsContract.getAuthority
 import java.io.File
@@ -63,6 +64,7 @@ class SettingsProvider : ContentProvider() {
         Gcm.getContentUri(context!!) -> queryGcm(projection ?: Gcm.PROJECTION)
         Auth.getContentUri(context!!) -> queryAuth(projection ?: Auth.PROJECTION)
         Profile.getContentUri(context!!) -> queryProfile(projection ?: Profile.PROJECTION)
+        Network.getContentUri(context!!) -> queryNetwork(projection ?: Network.PROJECTION)
         else -> null
     }
 
@@ -79,12 +81,13 @@ class SettingsProvider : ContentProvider() {
             Gcm.getContentUri(context!!) -> updateGcm(values)
             Auth.getContentUri(context!!) -> updateAuth(values)
             Profile.getContentUri(context!!) -> updateProfile(values)
+            Network.getContentUri(context!!) -> updateNetwork(values)
             else -> return 0
         }
         return 1
     }
 
-    private fun queryCheckIn(p: Array<out String>): Cursor = MatrixCursor(p).addRow(p) { key ->
+    private fun queryCheckIn(p: Array<out String>): Cursor = Row(p).addRow(p) { key ->
         when (key) {
             CheckIn.ENABLED -> getSettingsBoolean(key, true)
             CheckIn.ANDROID_ID -> checkInPrefs.getLong(key, 0)
@@ -151,7 +154,7 @@ class SettingsProvider : ContentProvider() {
                 .apply()
     }
 
-    private fun queryGcm(p: Array<out String>): Cursor = MatrixCursor(p).addRow(p) { key ->
+    private fun queryGcm(p: Array<out String>): Cursor = Row(p).addRow(p) { key ->
         when (key) {
             Gcm.ENABLE_GCM -> getSettingsBoolean(key, true)
             Gcm.FULL_LOG -> getSettingsBoolean(key, true)
@@ -196,7 +199,7 @@ class SettingsProvider : ContentProvider() {
         editor.apply()
     }
 
-    private fun queryAuth(p: Array<out String>): Cursor = MatrixCursor(p).addRow(p) { key ->
+    private fun queryAuth(p: Array<out String>): Cursor = Row(p).addRow(p) { key ->
         when (key) {
             Auth.TRUST_GOOGLE -> getSettingsBoolean(key, true)
             Auth.VISIBLE -> getSettingsBoolean(key, false)
@@ -217,7 +220,7 @@ class SettingsProvider : ContentProvider() {
         editor.apply()
     }
 
-    private fun queryProfile(p: Array<out String>): Cursor = MatrixCursor(p).addRow(p) { key ->
+    private fun queryProfile(p: Array<out String>): Cursor = Row(p).addRow(p) { key ->
         when (key) {
             Profile.PROFILE -> getSettingsString(key, "auto")
             Profile.SERIAL -> getSettingsString(key)
@@ -236,6 +239,30 @@ class SettingsProvider : ContentProvider() {
             }
         }
         editor.apply()
+    }
+
+    private fun queryNetwork(p: Array<out String>): Cursor = Row(p).addRow(p) { key ->
+        when (key) {
+            Network.DNS_FALLBACK -> getSettingsBoolean(key, true)
+            else -> throw IllegalArgumentException("Unknown key: $key")
+        }
+    }
+
+    private fun updateNetwork(values: ContentValues) {
+        if (values.size() == 0) return
+        val editor = preferences.edit()
+        values.valueSet().forEach { (key, value) ->
+            when (key) {
+                Network.DNS_FALLBACK -> editor.putBoolean(key, value as Boolean)
+                else -> throw IllegalArgumentException("Unknown key: $key")
+            }
+        }
+        editor.apply()
+    }
+
+    /** (Before Android 2.0 the text of no value is "null".) */
+    private class Row(columns: Array<out String>) : MatrixCursor(columns) {
+        override fun getString(column: Int): String? = if (isNull(column)) null else super.getString(column)
     }
 
     private fun MatrixCursor.addRow(

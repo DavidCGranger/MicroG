@@ -43,10 +43,11 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_horizontal"
+        android:paddingLeft="16dip"
+        android:paddingRight="16dip"
         android:visibility="gone"
         android:text="@string/about_root_summary"
-        android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
-        android:textColor="?attr/colorAccent"/>
+        android:textAppearance="@style/TextAppearance.AppCompat.Body1"/>
 
     <TextView
         android:id="@+id/about_version"
@@ -61,8 +62,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="16dip"
-        android:paddingLeft="?attr/listPreferredItemPaddingLeft"
-        android:paddingRight="?attr/listPreferredItemPaddingRight"
+        android:paddingLeft="16dip"
+        android:paddingRight="16dip"
         android:paddingTop="16dip"
         android:textAppearance="@style/TextAppearance.AppCompat.Body2"
         android:text="@string/about_root_libraries"
@@ -73,5 +74,5 @@
         android:layout_width="match_parent"
         android:layout_height="0dip"
         android:layout_weight="1"
-        tools:listitem="@android:layout/simple_list_item_2"/>
+        tools:listitem="@layout/about_library"/>
 </LinearLayout>

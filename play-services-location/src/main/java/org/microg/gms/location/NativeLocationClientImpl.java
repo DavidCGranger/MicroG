@@ -26,6 +26,7 @@ import android.content.Intent;
 import android.location.Criteria;
 import android.location.Location;
 import android.location.LocationManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Looper;
 import android.os.RemoteException;
@@ -96,7 +97,7 @@ public class NativeLocationClientImpl {
         Bundle bundle = new Bundle();
         bundle.putParcelable(EXTRA_PENDING_INTENT, pendingIntent);
         i.putExtras(bundle);
-        nativePendingMap.put(pendingIntent, PendingIntent.getActivity(context, 0, i, 0));
+        nativePendingMap.put(pendingIntent, PendingIntent.getActivity(context, 0, i, Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0));
         List<String> requestIds = new ArrayList<String>();
         for (ParcelableGeofence geofence : geofences) {
             locationManager.addProximityAlert(geofence.latitude, geofence.longitude, geofence.radius,
@@ -134,7 +135,7 @@ public class NativeLocationClientImpl {
         bundle.putParcelable(EXTRA_PENDING_INTENT, pendingIntent);
         i.putExtras(bundle);
         pendingCount.put(pendingIntent, request.getNumUpdates());
-        nativePendingMap.put(pendingIntent, PendingIntent.getActivity(context, 0, i, 0));
+        nativePendingMap.put(pendingIntent, PendingIntent.getActivity(context, 0, i, Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0));
         locationManager.requestLocationUpdates(request.getInterval(), request.getSmallestDisplacement(),
                 makeNativeCriteria(request), nativePendingMap.get(pendingIntent));
     }

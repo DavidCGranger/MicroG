@@ -16,6 +16,7 @@
 
 package org.microg.gms.playlog;
 
+import android.os.Bundle;
 import android.os.RemoteException;
 
 import com.google.android.gms.common.internal.GetServiceRequest;
@@ -35,6 +36,6 @@ public class PlayLogService extends BaseService {
 
     @Override
     public void handleServiceRequest(IGmsCallbacks callback, GetServiceRequest request, GmsService service) throws RemoteException {
-        callback.onPostInitComplete(0, playLogService.asBinder(), null);
+        callback.onPostInitComplete(0, playLogService.asBinder(), new Bundle());
     }
 }

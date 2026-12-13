@@ -78,11 +78,7 @@ public class DeviceConfiguration {
         }
         Collections.sort(sharedLibraries);
         availableFeatures = new ArrayList<>();
-        if (packageManager.getSystemAvailableFeatures() != null) {
-            for (FeatureInfo featureInfo : packageManager.getSystemAvailableFeatures()) {
-                if (featureInfo != null && featureInfo.name != null) availableFeatures.add(featureInfo.name);
-            }
-        }
+        if (Build.VERSION.SDK_INT >= 5) Api5.addFeatures(packageManager, availableFeatures);
         Collections.sort(availableFeatures);
         this.nativePlatforms = getNativePlatforms();
         widthPixels = displayMetrics.widthPixels;
@@ -93,7 +89,8 @@ public class DeviceConfiguration {
         }
         Collections.sort(locales);
         Set<String> glExtensions = new HashSet<>();
-        addEglExtensions(glExtensions);
+        // (Android 1.5 has no call to ask for them, and the contexts made for it crashed the process there.)
+        if (Build.VERSION.SDK_INT >= 4) addEglExtensions(glExtensions);
         this.glExtensions = new ArrayList<>(glExtensions);
         Collections.sort(this.glExtensions);
     }
@@ -164,6 +161,17 @@ public class DeviceConfiguration {
                 egl10.eglDestroySurface(egldisplay, eglsurface);
             }
             egl10.eglDestroyContext(egldisplay, eglcontext);
+        }
+    }
+
+    /** (Android 1.5 cannot load a class that names FeatureInfo.) */
+    private static final class Api5 {
+        static void addFeatures(PackageManager packageManager, List<String> names) {
+            FeatureInfo[] features = packageManager.getSystemAvailableFeatures();
+            if (features == null) return;
+            for (FeatureInfo feature : features) {
+                if (feature != null && feature.name != null) names.add(feature.name);
+            }
         }
     }
 }

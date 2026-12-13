@@ -16,6 +16,7 @@
 
 package org.microg.gms.cast;
 
+import android.os.Bundle;
 import android.os.RemoteException;
 
 import com.google.android.gms.common.internal.GetServiceRequest;
@@ -33,6 +34,6 @@ public class CastDeviceControllerService extends BaseService {
 
     @Override
     public void handleServiceRequest(IGmsCallbacks callback, GetServiceRequest request, GmsService service) throws RemoteException {
-        callback.onPostInitComplete(0, new CastDeviceControllerImpl(this, request.packageName, request.extras), null);
+        callback.onPostInitComplete(0, new CastDeviceControllerImpl(this, request.packageName, request.extras), new Bundle());
     }
 }

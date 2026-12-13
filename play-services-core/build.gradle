@@ -15,74 +15,75 @@
  */
 
 apply plugin: 'com.android.application'
-apply plugin: 'kotlin-android'
-apply plugin: 'kotlin-kapt'
 
 configurations.all {
     resolutionStrategy {
         force 'org.slf4j:slf4j-api:1.7.36'
     }
+    // (Newer ones are in network-gmscore.jar. The app is compiled with those its compiler knows.)
+    if (name.endsWith('RuntimeClasspath')) {
+        exclude group: 'org.jetbrains.kotlin'
+        exclude group: 'com.squareup.okio'
+    }
 }
 
 dependencies {
-    implementation 'com.squareup.wire:wire-runtime:3.6.1'
-    implementation 'de.hdodenhof:circleimageview:3.1.0'
+    implementation 'com.squareup.wire:wire-runtime:7.2.2'
     implementation "info.armills.chromecast-java-api-v2:api-v2-raw-request:0.10.4-raw-request-1"
-    implementation 'androidx.webkit:webkit:1.6.1'
 
     implementation project(':play-services-core-proto')
     implementation project(':play-services-core:microg-ui-tools') // deprecated
+    // (Only for Android 1.5 and 1.6: the code is compiled against the system's android.accounts.)
+    runtimeOnly project(':play-services-core:accounts')
+    implementation project(':play-services-core:network')
     implementation project(':play-services-api')
     implementation project(':play-services-cast-api')
     implementation project(':play-services-tasks')
 
-    // AndroidX UI
-    implementation 'androidx.appcompat:appcompat:1.4.1'
-    implementation 'androidx.mediarouter:mediarouter:1.2.6'
-    implementation 'androidx.preference:preference-ktx:1.2.0'
+    implementation "com.android.support:appcompat-v7:$supportVersion"
+    implementation "com.android.support:mediarouter-v7:$supportVersion"
+    implementation "com.android.support:preference-v7:$supportVersion"
+    implementation "com.android.support:support-annotations:$supportVersion"
 
-    implementation "org.microg.gms:conscrypt-gmscore:2.5.1"
-    implementation 'androidx.annotation:annotation:1.3.0'
-    implementation 'androidx.lifecycle:lifecycle-service:2.4.1'
-
-    // Navigation
-    implementation 'androidx.navigation:navigation-fragment-ktx:2.4.1'
-    implementation 'androidx.navigation:navigation-ui-ktx:2.4.1'
-
-    implementation 'androidx.lifecycle:lifecycle-service:2.4.1'
-    implementation 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.6.10'
-    implementation 'com.android.volley:volley:1.2.1'
+    // Conscrypt for old Android (the one version there is), its native library in src/main/jniLibs: tools/libraries/build.sh
+    implementation fileTree(dir: 'libs', include: 'conscrypt-gmscore-*.jar')
+    // OkHttp and more for old Android, with the Kotlin library and Okio for the whole app: tools/libraries/build.sh
+    runtimeOnly files('libs/network-gmscore.jar')
+    implementation "org.jetbrains.kotlin:kotlin-stdlib:$kotlinVersion"
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0'
 
     api project(':play-services-basement')
 }
 
 android {
-    compileSdkVersion androidCompileSdk
-    buildToolsVersion "30.0.3"
+    compileSdk = androidCompileSdkApp
 
     defaultConfig {
         multiDexEnabled true
 
         versionName version
         versionCode appVersionCode
+        // microG's own languages. (The support libraries have 80, of which nobody would see more than a few words.)
+        resourceConfigurations += ['en', 'cs', 'de', 'eo', 'es', 'fr', 'in', 'it', 'pl', 'pt-rBR', 'ro', 'ru', 'sr', 'uk', 'zh-rTW']
 
-        minSdkVersion androidMinSdk
-        targetSdkVersion androidTargetSdk
-
-        ndk {
-            abiFilters "armeabi-v7a", "arm64-v8a", "x86"
-        }
+        minSdk = androidMinSdk
+        targetSdk = androidTargetSdk
 
     }
 
-    buildFeatures {
-        dataBinding = true
-        viewBinding = true
+    // An APK for each, a third of the size, and the one for all.
+    splits {
+        abi {
+            enable true
+            reset()
+            include "armeabi", "armeabi-v7a", "arm64-v8a", "x86", "x86_64", "mips", "mips64", "riscv64"  // (riscv64: see below)
+            universalApk true
+        }
     }
 
     sourceSets {
         main {
-            java.srcDirs += 'src/main/kotlin'
+            kotlin.srcDirs += 'src/main/kotlin'
         }
     }
 
@@ -90,23 +91,144 @@ android {
     buildTypes {
         release {
             minifyEnabled true
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
     }
     packagingOptions {
         resources {
-            excludes += ['META-INF/ASL2.0']
+            // (What only Kotlin's reflection and OkHttp's cookies read.)
+            excludes += ['META-INF/ASL2.0', '**/*.kotlin_builtins', 'okhttp3/internal/publicsuffix/*',
+                         'META-INF/INDEX.LIST', 'META-INF/*.version', 'META-INF/native-image/**', 'META-INF/versions/**']
         }
     }
 
-    namespace 'com.mgoogle.android.gms'
+    namespace = 'com.mgoogle.android.gms'
+    buildFeatures {
+        buildConfig = true
+    }
     lint {
         disable 'MissingTranslation', 'BatteryLife', 'ImpliedQuantity', 'MissingQuantity', 'InvalidWakeLockTag', 'Range'
+    }
+}
+
+androidComponents {
+    onVariants(selector().all()) {
+        instrumentation.transformClassesWith(org.microg.gradle.Froyo, com.android.build.api.instrumentation.InstrumentationScope.ALL) {}
+    }
+}
+
+// What old Android loads must not name anything newer (OldApi.java): found here, not on the device.
+afterEvaluate {
+    ['debug', 'release'].each { type ->
+        def name = type.capitalize()
+        def check = tasks.register("check${name}OldApi") {
+            def compile = tasks.named("compile${name}JavaWithJavac")
+            def levels = file("${androidComponents.sdkComponents.sdkDirectory.get()}/platforms/android-${android.compileSdk}/data/api-versions.xml")
+            def accounts = project(':play-services-core:accounts').tasks.named("compile${name}JavaWithJavac")
+            def kotlin = tasks.named("compile${name}Kotlin")
+            def network = project(':play-services-core:network').tasks.named("compile${name}JavaWithJavac")
+            dependsOn compile, kotlin, accounts, network
+            doLast {
+                def own = [compile, kotlin, network].collect { it.get().destinationDirectory.get().asFile }
+                // (TriggerReceiver: newer calls behind a version check, which R8 moves to other classes.)
+                org.microg.gradle.OldApi.check(3, levels, accounts.get().destinationDirectory.get().asFile, own,
+                        ['org/microg/gms/checkin/TriggerReceiver'], [
+                        'org/microg/gms/ui/OldSettingsActivity', 'org/microg/gms/ui/OldWidgets', 'org/microg/gms/ui/Licenses',
+                        'org/microg/gms/auth/login/OldLoginActivity', 'com/google/android/googleapps/',
+                        'org/microg/gms/checkin/', 'org/microg/gms/common/Http'])
+                // Android's own accounts, and what they start, came with 2.0.
+                org.microg.gradle.OldApi.check(5, levels, null, own, [], ['org/microg/gms/auth/loginservice/'])
+            }
+        }
+        tasks.named("assemble${name}") { dependsOn check }
+        // The plugin takes the libraries for riscv64, but makes no split of them: the universal APK without the others.
+        tasks.named("package${name}") {
+            doLast {
+                outputs.files.asFileTree.matching { include '*-universal-*.apk' }.each { all ->
+                    def split = new File(all.parentFile, all.name.replace('-universal-', '-riscv64-'))
+                    split.delete()
+                    def source = new com.android.zipflinger.ZipSource(all.toPath())
+                    source.entries().keySet().findAll { !it.startsWith('lib/') || it.startsWith('lib/riscv64/') }.each {
+                        source.select(it, it, com.android.zipflinger.ZipSource.COMPRESSION_NO_CHANGE, source.entries()[it].compressed ? 0 : 4)
+                    }
+                    def apk = new com.android.zipflinger.ZipArchive(split.toPath())
+                    apk.add(source)
+                    apk.close()
+                }
+            }
+        }
+    }
+}
+
+// The notice and all licenses as the one text the app shows (LicensesActivity).
+// The libraries NOTICE names, for the pages that show them: raw/libraries (a line each: name, copyright, license and
+// its texts, as title:resource), and the texts.
+def licenses = tasks.register('licensesText') {
+    def apache = ['Apache License 2.0': 'LICENSES/Apache-2.0.txt']
+    def others = ['Protocol Buffers': ['BSD License', ['BSD License': 'LICENSES/protobuf.txt']],
+                  // (libc++ and Conscrypt have parts of their own; Netty's and Harmony's is the Apache License once more.)
+                  'Conscrypt': ['Apache License 2.0 and others', ['Notice': 'LICENSES/conscrypt/NOTICE',
+                          'Conscrypt': 'LICENSES/conscrypt/LICENSE', 'BoringSSL': 'LICENSES/conscrypt/LICENSE.boringssl.txt',
+                          'fiat-crypto': 'LICENSES/conscrypt/LICENSE.fiat-crypto.txt', 'libc++': 'LICENSES/conscrypt/LICENSE.libcxx.txt',
+                          'libc++abi': 'LICENSES/conscrypt/LICENSE.libcxxabi.txt',
+                          'Android NDK support library': 'LICENSES/conscrypt/LICENSE.ndk-android-support.txt']],
+                  'ngtcp2': ['MIT License', ['Notice': 'LICENSES/http3/NOTICE', 'ngtcp2': 'LICENSES/http3/LICENSE.ngtcp2.txt',
+                          'nghttp3': 'LICENSES/http3/LICENSE.nghttp3.txt', 'sfparse': 'LICENSES/http3/LICENSE.sfparse.txt']],
+                  'Root certificates': ['Mozilla Public License 2.0', ['Mozilla Public License 2.0': 'LICENSES/MPL-2.0.txt']]]
+    def notice = rootProject.file('NOTICE')
+    def folder = file("${layout.buildDirectory.get()}/generated/licenses/res")
+    inputs.files(notice, rootProject.fileTree('LICENSES'))
+    outputs.dir(folder)
+    doLast {
+        // Paragraphs without their line breaks, which are for wider screens.
+        def flow = { String text ->
+            def out = new StringBuilder()
+            def last = ''
+            text.trim().readLines().each { line ->
+                def next = line.trim()
+                def joins = last.length() > 55 && next && !(next ==~ /([-*=]+|[-*] .*|\(?[0-9a-z]{1,2}[.)] .*)/)
+                out << (out.length() == 0 ? '' : joins ? ' ' : '\n') << next
+                last = next
+            }
+            out.toString() + '\n'
+        }
+        def raw = new File(folder, 'raw')
+        delete folder
+        raw.mkdirs()
+        def (own, libraries) = notice.getText('UTF-8').split(/(?m)^It contains, besides.*\n/)
+        new File(raw, 'license_notice.txt').setText(flow(own), 'UTF-8')
+        def lines = []
+        def entry = { name, copyright, license, texts ->
+            lines << [name, copyright, license, texts.collect { title, path ->
+                def resource = path == 'NOTICE' ? 'license_notice' : 'license_' + path.substring('LICENSES/'.length()).toLowerCase().replaceAll(/\.txt$/, '').replaceAll(/[^a-z0-9]+/, '_')
+                if (path != 'NOTICE') new File(raw, resource + '.txt').setText(flow(rootProject.file(path).getText('UTF-8')), 'UTF-8')
+                title + ':' + resource
+            }.join(',')].join('\t')
+        }
+        entry('', '', 'Apache License 2.0', ['Notice': 'NOTICE'] + apache)
+        def found = (libraries.replaceAll(/\n    (?=\S)/, ' ') =~ /(?m)^  (\S.*?), (Copyright .*?)( \((?!http).*\))?$/).collect { it }
+        found.each { all, name, copyright, more ->
+            def other = others.find { name.startsWith(it.key) }?.value
+            if (more && !other) throw new GradleException("NOTICE: which license has $name?")
+            entry(name, copyright, other ? other[0] : 'Apache License 2.0', other ? other[1] : apache)
+        }
+        if (found.size() != libraries.readLines().count { it ==~ /  \S.*/ }) throw new GradleException('NOTICE: a library without its copyright')
+        new File(raw, 'libraries.txt').setText(lines.join('\n') + '\n', 'UTF-8')
+    }
+}
+android.sourceSets.main.res.srcDir("${layout.buildDirectory.get()}/generated/licenses/res")
+preBuild.dependsOn licenses
+
+// (Both tasks write resource packages; the second takes the first one's in a release.)
+tasks.matching { it.name ==~ /(process|optimize).*Resources/ }.configureEach { task ->
+    task.doLast {
+        task.outputs.files.each { org.microg.gradle.OldResources.convertAll(it) }
     }
 }
 

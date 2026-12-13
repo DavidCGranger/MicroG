@@ -19,8 +19,8 @@ package org.microg.gms.cast;
 import android.content.Intent;
 import android.util.Log;
 
-import androidx.mediarouter.media.MediaRouteProvider;
-import androidx.mediarouter.media.MediaRouter;
+import android.support.v7.media.MediaRouteProvider;
+import android.support.v7.media.MediaRouter;
 
 import su.litvak.chromecast.api.v2.ChromeCast;
 

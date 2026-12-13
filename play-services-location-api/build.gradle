@@ -17,19 +17,21 @@
 apply plugin: 'com.android.library'
 
 android {
-    compileSdkVersion androidCompileSdk
-    buildToolsVersion "30.0.3"
+    compileSdk = androidCompileSdk
 
     defaultConfig {
-        minSdkVersion androidMinSdk
-        targetSdkVersion androidTargetSdk
+        minSdk = androidMinSdk
     }
 
     compileOptions {
-        sourceCompatibility = 1.8
-        targetCompatibility = 1.8
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
     }
-    namespace 'org.microg.gms.location.api'
+    namespace = 'org.microg.gms.location.api'
+
+    buildFeatures {
+        aidl = true
+    }
 }
 
 dependencies {

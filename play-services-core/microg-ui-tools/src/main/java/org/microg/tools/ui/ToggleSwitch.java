@@ -21,7 +21,7 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.util.AttributeSet;
 
-import androidx.appcompat.widget.SwitchCompat;
+import android.support.v7.widget.SwitchCompat;
 
 @SuppressLint("NewApi")
 public class ToggleSwitch extends SwitchCompat {

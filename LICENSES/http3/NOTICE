@@ -1,0 +1,15 @@
+http3-old-android
+Copyright 2026 The http3-old-android authors (http3.c, java/, Backport.java and the build scripts)
+
+An unofficial build, neither made nor endorsed by the projects below. The library also contains, each under the license
+in licenses/:
+  * ngtcp2 1.26.0              LICENSE.ngtcp2.txt (MIT)
+  * PCG, in ngtcp2, Copyright 2014-2019 Melissa O'Neill and the PCG Project contributors
+                               (Apache License 2.0 or MIT; LICENSE has the former)
+  * nghttp3 1.19.0             LICENSE.nghttp3.txt (MIT)
+  * sfparse                    LICENSE.sfparse.txt (MIT)
+  * BoringSSL, modified as boringssl-old-android's boringssl.patch says
+                               LICENSE.boringssl.txt (Apache License 2.0, and others it lists)
+  * fiat-crypto                LICENSE.fiat-crypto.txt (Apache License 2.0)
+  * LLVM's libc++, libc++abi   LICENSE.libcxx.txt, LICENSE.libcxxabi.txt (NCSA or MIT)
+  * the Android NDK's android_support   LICENSE.ndk-android-support.txt

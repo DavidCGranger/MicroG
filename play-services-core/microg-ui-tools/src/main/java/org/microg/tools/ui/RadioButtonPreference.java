@@ -20,8 +20,8 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.util.AttributeSet;
 
-import androidx.core.content.res.TypedArrayUtils;
-import androidx.preference.CheckBoxPreference;
+import android.support.v4.content.res.TypedArrayUtils;
+import android.support.v7.preference.CheckBoxPreference;
 
 public class RadioButtonPreference extends CheckBoxPreference {
 

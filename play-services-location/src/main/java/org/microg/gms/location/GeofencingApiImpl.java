@@ -19,7 +19,7 @@ package org.microg.gms.location;
 import android.app.PendingIntent;
 import android.os.RemoteException;
 
-import androidx.annotation.NonNull;
+import android.support.annotation.NonNull;
 
 import com.google.android.gms.common.api.GoogleApiClient;
 import com.google.android.gms.common.api.PendingResult;

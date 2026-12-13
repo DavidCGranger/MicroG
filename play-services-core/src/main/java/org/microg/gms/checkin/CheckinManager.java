@@ -29,6 +29,7 @@ import org.microg.gms.common.Constants;
 import org.microg.gms.common.DeviceConfiguration;
 import org.microg.gms.common.Utils;
 import org.microg.gms.gservices.GServices;
+import org.microg.gms.profile.ProfileManager;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -45,6 +46,8 @@ public class CheckinManager {
             return null;
         if (!CheckinPrefs.isEnabled(context))
             return null;
+        // (Else a check-in that is the first thing this process does names no device.)
+        ProfileManager.ensureInitialized(context);
         List<CheckinClient.Account> accounts = new ArrayList<>();
         AccountManager accountManager = AccountManager.get(context);
         String accountType = AuthConstants.DEFAULT_ACCOUNT_TYPE;
@@ -71,7 +74,7 @@ public class CheckinManager {
 
         ContentResolver resolver = context.getContentResolver();
         for (CheckinResponse.GservicesSetting setting : response.setting) {
-            GServices.setString(resolver, setting.name.utf8(), setting.value.utf8());
+            GServices.setString(resolver, setting.name.utf8(), setting.value_.utf8());
         }
 
         return info;

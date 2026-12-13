@@ -16,6 +16,74 @@
 
 <resources>
 
+    <style name="Theme.Settings" parent="Theme.AppCompat.DayNight">
+        <item name="preferenceTheme">@style/PreferenceThemeOverlay.Settings</item>
+    </style>
+
+    <!-- The support library's own layouts are Android 2's. Its dividers are drawn at the wrong height
+         before Android 3.0. -->
+    <style name="PreferenceThemeOverlay.Settings">
+        <item name="preferenceStyle">@style/Preference.Settings</item>
+        <item name="preferenceScreenStyle">@style/Preference.Settings</item>
+        <item name="preferenceCategoryStyle">@style/Preference.Category.Settings</item>
+        <item name="switchPreferenceCompatStyle">@style/Preference.SwitchPreferenceCompat.Settings</item>
+        <item name="dialogPreferenceStyle">@style/Preference.DialogPreference.Settings</item>
+        <item name="preferenceFragmentCompatStyle">@style/PreferenceFragment.Settings</item>
+        <item name="preferenceFragmentListStyle">@style/PreferenceFragmentList.Settings</item>
+    </style>
+
+    <style name="Preference.Settings">
+        <item name="android:layout">@layout/settings_preference</item>
+    </style>
+
+    <style name="Preference.Category.Settings">
+        <item name="android:layout">@layout/settings_preference_category</item>
+    </style>
+
+    <style name="Preference.SwitchPreferenceCompat.Settings">
+        <item name="android:layout">@layout/settings_preference</item>
+    </style>
+
+    <style name="Preference.DialogPreference.Settings">
+        <item name="android:layout">@layout/settings_preference</item>
+    </style>
+
+    <style name="PreferenceFragment.Settings">
+        <item name="android:divider">@null</item>
+    </style>
+
+    <style name="PreferenceFragmentList.Settings">
+        <item name="android:paddingLeft">0dp</item>
+        <item name="android:paddingRight">0dp</item>
+    </style>
+
+    <!-- A switch on the bar in the accent color. -->
+    <style name="ThemeOverlay.SwitchBar" parent="ThemeOverlay.AppCompat.Dark">
+        <item name="colorControlActivated">#ffffff</item>
+        <item name="colorSwitchThumbNormal">#e0e0e0</item>
+    </style>
+
+    <!-- Theme.Settings' looks without the support libraries, for OldSettingsActivity and LicensesActivity -->
+    <style name="Theme.OldSettings" parent="android:Theme.Light">
+        <item name="android:windowBackground">@color/old_settings_background</item>
+        <item name="android:windowTitleSize">56dp</item>
+        <item name="android:windowTitleStyle">@style/OldSettingsTitle</item>
+        <item name="android:windowTitleBackgroundStyle">@style/OldSettingsTitleBackground</item>
+    </style>
+
+    <style name="OldSettingsTitle">
+        <item name="android:maxLines">2</item>
+        <item name="android:paddingLeft">16dp</item>
+        <item name="android:paddingRight">16dp</item>
+        <item name="android:textColor">@color/old_settings_text</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="OldSettingsTitleBackground">
+        <item name="android:background">@color/old_settings_title</item>
+    </style>
+
     <style name="Theme.LoginBlue" parent="Theme.LoginBlue.Base" />
 
     <style name="Theme.LoginBlue.Base" parent="Theme.AppCompat.Light">
@@ -24,6 +92,15 @@
         <item name="colorAccent">@color/login_blue_theme_accent</item>
         <item name="android:windowNoTitle">true</item>
         <item name="windowActionBar">false</item>
+    </style>
+
+    <style name="LoginButton" parent="Widget.AppCompat.Button">
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:background">@drawable/login_button</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:textColor">#ffffff</item>
+        <item name="android:textSize">16sp</item>
     </style>
 
 </resources>

@@ -30,8 +30,9 @@ import android.net.NetworkInfo;
 import android.net.NetworkRequest;
 import android.util.Log;
 
-import androidx.legacy.content.WakefulBroadcastReceiver;
+import android.support.v4.content.WakefulBroadcastReceiver;
 
+import org.microg.gms.common.PendingIntents;
 import org.microg.gms.common.ForegroundServiceContext;
 
 public class TriggerReceiver extends WakefulBroadcastReceiver {
@@ -60,7 +61,7 @@ public class TriggerReceiver extends WakefulBroadcastReceiver {
                             .addCapability(NET_CAPABILITY_INTERNET)
                             .build();
                     Intent i = new Intent(context, TriggerReceiver.class);
-                    PendingIntent pendingIntent = PendingIntent.getBroadcast(context, 0, i, FLAG_UPDATE_CURRENT);
+                    PendingIntent pendingIntent = PendingIntent.getBroadcast(context, 0, i, FLAG_UPDATE_CURRENT | PendingIntents.IMMUTABLE);
                     cm.registerNetworkCallback(networkRequest, pendingIntent);
                 }
             } else {

@@ -1,0 +1,25 @@
+/*
+ * SPDX-FileCopyrightText: 2026 DavidCGranger
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+apply plugin: 'com.android.library'
+
+android {
+    compileSdk = androidCompileSdk
+
+    defaultConfig {
+        minSdk = androidMinSdk
+        consumerProguardFiles 'proguard-rules.pro'
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
+    }
+    namespace = 'org.microg.accounts'
+    lint {
+        // (The app has them.)
+        disable 'MissingPermission'
+    }
+}

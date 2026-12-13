@@ -21,7 +21,7 @@ import android.os.Bundle;
 import android.os.Looper;
 import android.util.Log;
 
-import androidx.fragment.app.FragmentActivity;
+import android.support.v4.app.FragmentActivity;
 
 import com.google.android.gms.common.ConnectionResult;
 import com.google.android.gms.common.api.Api;

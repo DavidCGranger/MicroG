@@ -10,14 +10,8 @@ import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Build
-import android.os.Bundle
-import android.provider.Settings
 import android.util.Log
-import androidx.annotation.IdRes
-import androidx.annotation.RequiresApi
-import androidx.navigation.NavController
-import androidx.navigation.navOptions
-import androidx.navigation.ui.R
+import android.support.annotation.RequiresApi
 
 fun PackageManager.getApplicationInfoIfExists(packageName: String?, flags: Int = 0): ApplicationInfo? = packageName?.let {
     try {
@@ -28,21 +22,10 @@ fun PackageManager.getApplicationInfoIfExists(packageName: String?, flags: Int =
     }
 }
 
-fun NavController.navigate(context: Context, @IdRes resId: Int, args: Bundle? = null) {
-    navigate(resId, args, if (context.systemAnimationsEnabled) navOptions {
-        anim {
-            enter = R.anim.nav_default_enter_anim
-            exit = R.anim.nav_default_exit_anim
-            popEnter = R.anim.nav_default_pop_enter_anim
-            popExit = R.anim.nav_default_pop_exit_anim
-        }
-    } else null)
-}
-
 @RequiresApi(Build.VERSION_CODES.M)
 fun Context.hideIcon(hide: Boolean) {
     packageManager.setComponentEnabledSetting(
-            ComponentName.createRelative(this, "org.microg.gms.ui.SettingsActivityLauncher"),
+            ComponentName(this, "org.microg.gms.ui.SettingsActivityLauncher"),
             when (hide) {
                 true -> PackageManager.COMPONENT_ENABLED_STATE_DISABLED
                 false -> PackageManager.COMPONENT_ENABLED_STATE_ENABLED
@@ -50,16 +33,3 @@ fun Context.hideIcon(hide: Boolean) {
             PackageManager.DONT_KILL_APP
     )
 }
-
-val Context.systemAnimationsEnabled: Boolean
-    get() {
-        // Settings.Global from Android 4.2; before, the same values are in Settings.System.
-        @Suppress("DEPRECATION")
-        val duration: Float = if (Build.VERSION.SDK_INT >= 17) Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
-            else Settings.System.getFloat(contentResolver, Settings.System.ANIMATOR_DURATION_SCALE, 1f)
-        @Suppress("DEPRECATION")
-        val transition: Float = if (Build.VERSION.SDK_INT >= 17) Settings.Global.getFloat(contentResolver, Settings.Global.TRANSITION_ANIMATION_SCALE, 1f)
-            else Settings.System.getFloat(contentResolver, Settings.System.TRANSITION_ANIMATION_SCALE, 1f)
-
-        return duration != 0f && transition != 0f
-    }

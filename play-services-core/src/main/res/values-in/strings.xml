@@ -45,10 +45,8 @@ Coba lagi nanti."</string>
 
 Ini bisa berlangsung beberapa menit."</string>
 
-    <string name="perm_status_broadcast_label"> mendengarkan ke siaran internal langsung</string>
     <string name="perm_c2dm_receive_label">kirim ke pesan C2DM </string>
     <string name="perm_c2dm_send_label">kirim pesan C2DM ke aplikasi lain</string>
-    <string name="perm_gtalk_svc_label">menukar pesan dan menerima notifikasi sinkronisasi dari server Google</string>
     <string name="perm_extended_access_label">Akses lebih ke layanan Google</string>
 
     <string name="service_name_checkin">Google device registration</string>
@@ -91,6 +89,8 @@ Ini bisa berlangsung beberapa menit."</string>
 
     <string name="pref_about_title">Tentang Vanced microG</string>
     <string name="pref_cast_double_fix">Perbaikan Cast terduplikasi</string>
+    <string name="pref_dns_fallback">Izinkan DNS tanpa enkripsi</string>
+    <string name="pref_dns_fallback_summary">Jika tidak satu pun layanan DNS terenkripsi (Google, Cloudflare, Quad9) dapat dijangkau, server DNS jaringan akan digunakan. Jika dinonaktifkan, microG tidak memiliki koneksi dalam keadaan itu.</string>
     <string name="hideLauncherIcon">Sembunyikan microG dari peluncur</string>
 
     <string name="pref_switcher_title">Registrasi perangkat</string>

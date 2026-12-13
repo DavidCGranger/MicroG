@@ -7,13 +7,10 @@ package org.microg.gms.ui
 
 import android.os.Bundle
 import android.text.format.DateUtils
-import androidx.appcompat.content.res.AppCompatResources
-import androidx.core.os.bundleOf
-import androidx.lifecycle.lifecycleScope
-import androidx.navigation.fragment.findNavController
-import androidx.preference.Preference
-import androidx.preference.PreferenceCategory
-import androidx.preference.PreferenceFragmentCompat
+import android.support.v4.content.ContextCompat
+import android.support.v7.preference.Preference
+import android.support.v7.preference.PreferenceCategory
+import android.support.v7.preference.PreferenceFragmentCompat
 import com.mgoogle.android.gms.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -44,16 +41,18 @@ class PushNotificationAllAppsFragment : PreferenceFragmentCompat() {
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(R.xml.preferences_push_notifications_all_apps)
-        registered = preferenceScreen.findPreference("prefcat_push_apps_registered") ?: registered
-        unregistered = preferenceScreen.findPreference("prefcat_push_apps_unregistered") ?: unregistered
-        registeredNone = preferenceScreen.findPreference("pref_push_apps_registered_none") ?: registeredNone
-        unregisteredNone = preferenceScreen.findPreference("pref_push_apps_unregistered_none") ?: unregisteredNone
-        progress = preferenceScreen.findPreference("pref_push_apps_all_progress") ?: progress
+        registered = preferenceScreen.find("prefcat_push_apps_registered") ?: registered
+        unregistered = preferenceScreen.find("prefcat_push_apps_unregistered") ?: unregistered
+        registeredNone = preferenceScreen.find("pref_push_apps_registered_none") ?: registeredNone
+        unregisteredNone = preferenceScreen.find("pref_push_apps_unregistered_none") ?: unregisteredNone
+        progress = preferenceScreen.find("pref_push_apps_all_progress") ?: progress
+        // Until the list is there.
+        for (preference in arrayOf(registered, unregistered, registeredNone, unregisteredNone)) preference.isVisible = false
     }
 
     private fun updateContent() {
         val context = requireContext()
-        lifecycleScope.launchWhenResumed {
+        launch {
             val apps = withContext(Dispatchers.IO) {
                 val res = database.appList.map { app ->
                     app to context.packageManager.getApplicationInfoIfExists(app.packageName)
@@ -65,11 +64,9 @@ class PushNotificationAllAppsFragment : PreferenceFragmentCompat() {
                         else -> null
                     }
                     pref.icon = applicationInfo?.loadIcon(context.packageManager)
-                            ?: AppCompatResources.getDrawable(context, android.R.mipmap.sym_def_app_icon)
+                            ?: ContextCompat.getDrawable(context, android.R.drawable.sym_def_app_icon)
                     pref.onPreferenceClickListener = Preference.OnPreferenceClickListener {
-                        findNavController().navigate(requireContext(), R.id.openGcmAppDetailsFromAll, bundleOf(
-                                "package" to app.packageName
-                        ))
+                        open(PushNotificationAppFragment(), getString(R.string.service_name_mcs), Bundle().apply { putString("package", app.packageName) })
                         true
                     }
                     pref.key = "pref_push_app_" + app.packageName

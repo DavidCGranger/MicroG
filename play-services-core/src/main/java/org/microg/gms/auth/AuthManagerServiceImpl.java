@@ -105,7 +105,7 @@ public class AuthManagerServiceImpl extends IAuthManagerService.Stub {
         packageName = PackageUtils.getAndCheckCallingPackage(context, packageName, extras.getInt(KEY_CALLER_UID, 0), extras.getInt(KEY_CALLER_PID, 0));
         boolean notify = extras.getBoolean(KEY_HANDLE_NOTIFICATION, false);
 
-        Log.d(TAG, "getToken: account:" + account.name + " scope:" + scope + " extras:" + extras + ", notify: " + notify);
+        Log.d(TAG, "getToken: scope:" + scope + ", notify: " + notify);
 
         /*
          * TODO: This scope seems to be invalid (according to https://developers.google.com/oauthplayground/),
@@ -160,7 +160,7 @@ public class AuthManagerServiceImpl extends IAuthManagerService.Stub {
     }
 
     public Bundle removeAccount(Account account) {
-        Log.w(TAG, "Not implemented: removeAccount(" + account + ")");
+        Log.w(TAG, "Not implemented: removeAccount");
         return null;
     }
 
@@ -177,7 +177,7 @@ public class AuthManagerServiceImpl extends IAuthManagerService.Stub {
         if (packageName == null) packageName = extras.getString(KEY_CLIENT_PACKAGE_NAME);
         packageName = PackageUtils.getAndCheckCallingPackage(context, packageName, extras.getInt(KEY_CALLER_UID, 0), extras.getInt(KEY_CALLER_PID, 0));
 
-        Log.d(TAG, "clearToken: token:" + token + " extras:" + extras);
+        Log.d(TAG, "clearToken");
         AccountManager.get(context).invalidateAuthToken(AuthConstants.DEFAULT_ACCOUNT_TYPE, token);
         return null;
     }

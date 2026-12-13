@@ -24,6 +24,7 @@
     <string name="about_root_title">microG UI Demo</string>
     <string name="about_root_summary">Summary</string>
     <string name="about_root_version">Version v0.1.0</string>
+    <string name="about_root_licenses">Licenses</string>
     <string name="about_root_libraries">Included libraries</string>
 
 </resources>

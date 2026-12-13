@@ -10,12 +10,9 @@ import android.annotation.SuppressLint
 import android.os.Bundle
 import android.os.Handler
 import android.text.format.DateUtils
-import androidx.core.os.bundleOf
-import androidx.lifecycle.lifecycleScope
-import androidx.navigation.fragment.findNavController
-import androidx.preference.Preference
-import androidx.preference.PreferenceCategory
-import androidx.preference.PreferenceFragmentCompat
+import android.support.v7.preference.Preference
+import android.support.v7.preference.PreferenceCategory
+import android.support.v7.preference.PreferenceFragmentCompat
 import com.mgoogle.android.gms.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -43,13 +40,13 @@ class PushNotificationPreferencesFragment : PreferenceFragmentCompat() {
 
     @SuppressLint("RestrictedApi")
     override fun onBindPreferences() {
-        pushStatusCategory = preferenceScreen.findPreference("prefcat_push_status") ?: pushStatusCategory
-        pushStatus = preferenceScreen.findPreference("pref_push_status") ?: pushStatus
-        pushApps = preferenceScreen.findPreference("prefcat_push_apps") ?: pushApps
-        pushAppsAll = preferenceScreen.findPreference("pref_push_apps_all") ?: pushAppsAll
-        pushAppsNone = preferenceScreen.findPreference("pref_push_apps_none") ?: pushAppsNone
+        pushStatusCategory = preferenceScreen.find("prefcat_push_status") ?: pushStatusCategory
+        pushStatus = preferenceScreen.find("pref_push_status") ?: pushStatus
+        pushApps = preferenceScreen.find("prefcat_push_apps") ?: pushApps
+        pushAppsAll = preferenceScreen.find("pref_push_apps_all") ?: pushAppsAll
+        pushAppsNone = preferenceScreen.find("pref_push_apps_none") ?: pushAppsNone
         pushAppsAll.onPreferenceClickListener = Preference.OnPreferenceClickListener {
-            findNavController().navigate(requireContext(), R.id.openAllGcmApps)
+            open(PushNotificationAllAppsFragment(), "Apps using push notifications")
             true
         }
     }
@@ -70,7 +67,7 @@ class PushNotificationPreferencesFragment : PreferenceFragmentCompat() {
         try {
             handler.postDelayed(updateRunnable, UPDATE_INTERVAL)
             val appContext = requireContext().applicationContext
-            lifecycleScope.launchWhenStarted {
+            launch {
                 val statusInfo = getGcmServiceInfo(appContext)
                 pushStatusCategory.isVisible = statusInfo.configuration.enabled
                 pushStatus.summary = if (statusInfo.connected) {
@@ -85,7 +82,7 @@ class PushNotificationPreferencesFragment : PreferenceFragmentCompat() {
     private fun updateContent() {
         val appContext = requireContext().applicationContext
         val context = requireContext()
-        lifecycleScope.launchWhenResumed {
+        launch {
             val (apps, showAll) = withContext(Dispatchers.IO) {
                 val apps = database.appList.sortedByDescending { it.lastMessageTimestamp }
                 val res = apps.map { app ->
@@ -98,9 +95,7 @@ class PushNotificationPreferencesFragment : PreferenceFragmentCompat() {
                     pref.title = applicationInfo.loadLabel(appContext.packageManager)
                     pref.icon = applicationInfo.loadIcon(appContext.packageManager)
                     pref.onPreferenceClickListener = Preference.OnPreferenceClickListener {
-                        findNavController().navigate(context, R.id.openGcmAppDetails, bundleOf(
-                                "package" to app.packageName
-                        ))
+                        open(PushNotificationAppFragment(), getString(R.string.service_name_mcs), Bundle().apply { putString("package", app.packageName) })
                         true
                     }
                     pref.key = "pref_push_app_" + app.packageName

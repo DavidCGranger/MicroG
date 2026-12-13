@@ -1,0 +1,47 @@
+conscrypt-old-android
+Copyright 2026 The conscrypt-old-android authors (the build scripts, the patches and the files
+marked so)
+
+An unofficial build of Conscrypt 2.10.0, modified to run on Android 1.0 and later. It is neither made
+nor endorsed by Google or the Conscrypt project. The changes: conscrypt.patch,
+conscrypt-native.patch, java/, java.rules (calls replaced in the compiled classes), and
+boringssl-old-android's boringssl.patch, compat.c and cxx17.h.
+
+The binaries made with it also contain, each under the license in licenses/:
+  * BoringSSL, modified        LICENSE.boringssl.txt (Apache License 2.0, and others it lists)
+  * fiat-crypto                LICENSE.fiat-crypto.txt (Apache License 2.0)
+  * LLVM's libc++, libc++abi   LICENSE.libcxx.txt, LICENSE.libcxxabi.txt (NCSA or MIT)
+  * the Android NDK's android_support   LICENSE.ndk-android-support.txt
+
+Conscrypt's own notice follows.
+-----------------------------------------------------------------------
+Copyright 2016 The Android Open Source Project
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+     http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+-----------------------------------------------------------------------
+This product contains a modified portion of `Netty`, a configurable network
+stack in Java, which can be obtained at:
+
+  * LICENSE:
+    * licenses/LICENSE.netty.txt (Apache License 2.0)
+  * HOMEPAGE:
+    * http://netty.io/
+
+This product contains a modified portion of `Apache Harmony`, modular Java runtime,
+which can be obtained at:
+
+  * LICENSE:
+    * licenses/LICENSE.harmony.txt (Apache License 2.0)
+  * HOMEPAGE:
+    * https://harmony.apache.org/

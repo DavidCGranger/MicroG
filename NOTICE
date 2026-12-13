@@ -1,0 +1,34 @@
+Vanced microG, unofficial fork by DavidCGranger
+https://github.com/DavidCGranger/MicroG
+
+This app is neither made nor endorsed by the microG Project, by the Vanced team or by Google. Please
+do not report its problems to them.
+
+It is a modified version of microG GmsCore (https://github.com/microg/GmsCore) and of Team Vanced's
+changes to it:
+
+  Copyright 2013-2022 microG Project Team
+  Copyright 2026 DavidCGranger (changes of this fork)
+
+  Licensed under the Apache License, Version 2.0. What was changed, and when, is in the history of the
+  repository above.
+
+It contains, besides, these libraries. Where no license is named, it is the Apache License, Version 2.0:
+
+  Android Support Library 24.1.1 and multidex 1.0.2, Copyright The Android Open Source Project
+  Kotlin standard library 2.5.0, Copyright JetBrains s.r.o. and Kotlin Programming Language contributors
+  kotlinx.coroutines 1.11.0, Copyright JetBrains s.r.o.
+  OkHttp 5.5.1 for old Android with DNS over HTTPS and Okio 3.18.2, Copyright Square, Inc.
+  Wire 7.2.2, Copyright Square, Inc.
+  SafeParcel 1.7.1, Copyright microG Project Team
+  ChromeCast Java API v2 0.10.4, Copyright Vitaly Litvak
+  JmDNS 3.4.1, Copyright Arthur van Hoff, Rick Blair and the JmDNS contributors
+  Jackson 1.9.13, Copyright FasterXML, LLC (http://fasterxml.com)
+  Protocol Buffers 2.6.0, Copyright 2008 Google Inc. (BSD license, below)
+  Conscrypt 2.10.0 for old Android with BoringSSL, Copyright The Android Open Source Project and others (modified,
+    its notice and licenses are below)
+  ngtcp2 1.26.0 and nghttp3 1.19.0, Copyright the ngtcp2 and nghttp3 contributors and others (MIT license, below)
+  Root certificates and their revocation lists, Copyright Mozilla and its contributors (Mozilla Public License 2.0,
+    https://mozilla.org/MPL/2.0/; in another form, from https://github.com/mozilla-firefox/firefox)
+
+The texts of the licenses follow.

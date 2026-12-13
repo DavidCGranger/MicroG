@@ -16,8 +16,8 @@
 
 package com.google.android.gms.cast.media;
 
-import androidx.mediarouter.media.MediaRouteProvider;
-import androidx.mediarouter.media.MediaRouteProviderService;
+import android.support.v7.media.MediaRouteProvider;
+import android.support.v7.media.MediaRouteProviderService;
 
 import org.microg.gms.cast.CastMediaRouteProvider;
 

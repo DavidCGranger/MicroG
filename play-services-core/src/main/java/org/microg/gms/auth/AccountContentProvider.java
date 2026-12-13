@@ -35,7 +35,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 
-import androidx.annotation.Nullable;
+import android.support.annotation.Nullable;
 
 import org.microg.gms.common.PackageUtils;
 

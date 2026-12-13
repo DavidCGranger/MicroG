@@ -29,13 +29,11 @@ import android.widget.ImageView;
 import android.widget.ListView;
 import android.widget.TextView;
 
-import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
+import android.support.annotation.Nullable;
+import android.support.v4.app.Fragment;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 
 public abstract class AbstractAboutFragment extends Fragment {
 
@@ -85,6 +83,9 @@ public abstract class AbstractAboutFragment extends Fragment {
         return getSelfVersion(getContext());
     }
 
+    /** Shows the texts of a library's licenses. */
+    protected abstract void openLicense(Library library);
+
     protected String getSummary() {
         return null;
     }
@@ -104,8 +105,9 @@ public abstract class AbstractAboutFragment extends Fragment {
 
         List<Library> libraries = new ArrayList<>();
         collectLibraries(libraries);
-        Collections.sort(libraries);
-        ((ListView) aboutRoot.findViewById(android.R.id.list)).setAdapter(new LibraryAdapter(getContext(), libraries.toArray(new Library[0])));
+        ListView list = (ListView) aboutRoot.findViewById(android.R.id.list);
+        list.setAdapter(new LibraryAdapter(getContext(), libraries.toArray(new Library[0])));
+        list.setOnItemClickListener((parent, view, position, id) -> openLicense(libraries.get(position)));
 
         return aboutRoot;
     }
@@ -113,37 +115,29 @@ public abstract class AbstractAboutFragment extends Fragment {
     private class LibraryAdapter extends ArrayAdapter<Library> {
 
         public LibraryAdapter(Context context, Library[] libraries) {
-            super(context, android.R.layout.simple_list_item_2, android.R.id.text1, libraries);
+            super(context, R.layout.about_library, android.R.id.text1, libraries);
         }
 
         @Override
         public View getView(int position, View convertView, ViewGroup parent) {
             View v = super.getView(position, convertView, parent);
-            ((TextView) v.findViewById(android.R.id.text1)).setText(getString(R.string.about_name_version_str, getItem(position).name, getLibVersion(getItem(position).packageName)));
+            ((TextView) v.findViewById(android.R.id.text1)).setText(getItem(position).name);
             ((TextView) v.findViewById(android.R.id.text2)).setText(getItem(position).copyright != null ? getItem(position).copyright : getString(R.string.about_default_license));
             return v;
         }
     }
 
-    protected static class Library implements Comparable<Library> {
-        private final String packageName;
+    protected static class Library {
         private final String name;
         private final String copyright;
 
-        public Library(String packageName, String name, String copyright) {
-            this.packageName = packageName;
+        public Library(String name, String copyright) {
             this.name = name;
             this.copyright = copyright;
         }
 
-        @Override
-        public String toString() {
-            return name + ", " + copyright;
-        }
-
-        @Override
-        public int compareTo(Library another) {
-            return name.toLowerCase(Locale.US).compareTo(another.name.toLowerCase(Locale.US));
+        public String getName() {
+            return name;
         }
     }
 }

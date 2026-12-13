@@ -18,7 +18,7 @@ package org.microg.tools.ui;
 
 import android.os.Bundle;
 
-import androidx.annotation.Nullable;
+import android.support.annotation.Nullable;
 
 public class ResourceSettingsFragment extends AbstractSettingsFragment {
 

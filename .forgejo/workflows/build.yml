@@ -31,31 +31,23 @@ jobs:
           unzip -q /tmp/cmdline.zip -d /tmp/cmdline
           mv /tmp/cmdline/cmdline-tools $ANDROID_HOME/cmdline-tools/latest
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null || true
-          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools"
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-33" "platforms;android-34"
           echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
 
-      - name: Install NDK 21.0.6113669
-        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "ndk;21.0.6113669" >/dev/null || true
-
       - name: Grant execute permissions
         run: chmod +x ./gradlew
 
+      # (Debug and the unsigned release, each for every architecture and universal, with lint and the tests.)
       - name: Build project
         run: ./gradlew build
-
-      - name: Build Debug APK
-        run: ./gradlew assembleDebug
-
-      - name: Build Unsigned Release APK
-        run: ./gradlew assembleRelease
 
       - name: Upload APKs
         uses: https://data.forgejo.org/forgejo/upload-artifact@v4
         with:
           name: MicroG-APKs
           path: |
-            play-services-core/build/outputs/apk/debug/play-services-core-debug.apk
-            play-services-core/build/outputs/apk/release/play-services-core-release-unsigned.apk
+            play-services-core/build/outputs/apk/debug/*.apk
+            play-services-core/build/outputs/apk/release/*.apk
           retention-days: 30

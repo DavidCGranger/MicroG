@@ -30,7 +30,7 @@ import android.content.pm.Signature;
 import android.os.Binder;
 import android.util.Log;
 
-import androidx.annotation.Nullable;
+import android.support.annotation.Nullable;
 
 import java.lang.reflect.Method;
 import java.security.MessageDigest;
@@ -278,16 +278,29 @@ public class PackageUtils {
         }
     }
 
+    private static volatile String processName;
+
     public static String getProcessName() {
         if (android.os.Build.VERSION.SDK_INT >= 28)
             return Application.getProcessName();
+        if (android.os.Build.VERSION.SDK_INT < 18) return processName;
         try {
             Class<?> activityThread = Class.forName("android.app.ActivityThread");
-            String methodName = android.os.Build.VERSION.SDK_INT >= 18 ? "currentProcessName" : "currentPackageName";
-            Method getProcessName = activityThread.getDeclaredMethod(methodName);
+            Method getProcessName = activityThread.getDeclaredMethod("currentProcessName");
             return (String) getProcessName.invoke(null);
         } catch (Exception e) {
             throw new RuntimeException(e);
+        }
+    }
+
+    /** To be called when the process starts: Android before 4.3 has no other way to ask for its name from any thread. */
+    public static void initProcessName(Context context) {
+        if (android.os.Build.VERSION.SDK_INT >= 18) return;
+        List<ActivityManager.RunningAppProcessInfo> processes =
+                ((ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE)).getRunningAppProcesses();
+        if (processes == null) return;
+        for (ActivityManager.RunningAppProcessInfo process : processes) {
+            if (process.pid == android.os.Process.myPid()) processName = process.processName;
         }
     }
 

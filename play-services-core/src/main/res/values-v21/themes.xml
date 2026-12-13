@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ SPDX-FileCopyrightText: 2026 DavidCGranger
+  ~ SPDX-License-Identifier: Apache-2.0
+  -->
+<resources>
+    <style name="Theme.OldSettings" parent="android:Theme.Material.Light">
+        <item name="android:windowBackground">@color/old_settings_background</item>
+        <item name="android:colorPrimary">@color/old_settings_title</item>
+        <item name="android:colorAccent">@color/old_settings_accent</item>
+    </style>
+</resources>

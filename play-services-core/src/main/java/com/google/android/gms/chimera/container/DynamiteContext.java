@@ -13,7 +13,7 @@ import android.os.Build;
 import android.os.Process;
 import android.util.Log;
 
-import androidx.annotation.RequiresApi;
+import android.support.annotation.RequiresApi;
 
 import org.microg.gms.common.Constants;
 
@@ -41,7 +41,8 @@ public class DynamiteContext extends ContextWrapper {
     @Override
     public ClassLoader getClassLoader() {
         if (classLoader == null) {
-            StringBuilder nativeLoaderDirs = new StringBuilder(gmsContext.getApplicationInfo().nativeLibraryDir);
+            ApplicationInfo info = gmsContext.getApplicationInfo();
+            StringBuilder nativeLoaderDirs = new StringBuilder(Build.VERSION.SDK_INT < 9 ? info.dataDir + "/lib" : info.nativeLibraryDir);
             if (Build.VERSION.SDK_INT >= 23 && Process.is64Bit()) {
                 for (String abi : Build.SUPPORTED_64_BIT_ABIS) {
                     nativeLoaderDirs.append(File.pathSeparator).append(gmsContext.getApplicationInfo().sourceDir).append("!/lib/").append(abi);

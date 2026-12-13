@@ -18,7 +18,7 @@ package org.microg.tools.ui;
 
 import android.os.Bundle;
 
-import androidx.appcompat.widget.SwitchCompat;
+import android.support.v7.widget.SwitchCompat;
 
 public abstract class SwitchBarResourceSettingsFragment extends ResourceSettingsFragment implements SwitchBar.OnSwitchChangeListener {
     protected SwitchBar switchBar;

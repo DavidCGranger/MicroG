@@ -45,10 +45,8 @@ Riprova più tardi."</string>
 
 Questo potrà richiedere un paio di minuti"</string>
 
-    <string name="perm_status_broadcast_label">ascolta le trasmissioni di stato interne</string>
     <string name="perm_c2dm_receive_label">ascolta i messaggi C2DM</string>
     <string name="perm_c2dm_send_label">Invia i messaggi C2DM ad altre app</string>
-    <string name="perm_gtalk_svc_label">scambia messaggi e ricevi notifiche di sincronizzazione dai server di Google</string>
     <string name="perm_extended_access_label">Estendi accesso ai servizi Google</string>
 
     <string name="service_name_checkin">Registrazione dispositivo Google</string>
@@ -91,6 +89,8 @@ Questo potrà richiedere un paio di minuti"</string>
 
     <string name="pref_about_title">Informazioni su Vanced microG</string>
     <string name="pref_cast_double_fix">Correzione cast duplicato</string>
+    <string name="pref_dns_fallback">Consenti DNS non cifrato</string>
+    <string name="pref_dns_fallback_summary">Se nessuno dei servizi DNS cifrati (Google, Cloudflare, Quad9) è raggiungibile, viene usato il server DNS della rete. Se disattivato, in quel caso microG resta senza connessione.</string>
     <string name="hideLauncherIcon">Nascondi microG dal launcher</string>
 
     <string name="pref_switcher_title">Registra dispositivo</string>

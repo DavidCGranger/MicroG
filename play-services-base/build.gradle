@@ -17,28 +17,24 @@
 apply plugin: 'com.android.library'
 
 android {
-    compileSdkVersion androidCompileSdk
-    buildToolsVersion "30.0.3"
+    compileSdk = androidCompileSdk
 
     defaultConfig {
-        minSdkVersion androidMinSdk
-        targetSdkVersion androidTargetSdk
+        minSdk = androidMinSdk
     }
 
     compileOptions {
-        sourceCompatibility = 1.8
-        targetCompatibility = 1.8
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
     }
-    namespace 'org.microg.gms.base'
+    namespace = 'org.microg.gms.base'
 }
 
 dependencies {
-    implementation 'com.google.android.gms:play-services-base:18.0.1'
     
     api project(':play-services-basement')
     api project(':play-services-tasks')
     api project(':play-services-base-api')
 
-    implementation 'androidx.fragment:fragment:1.4.1'
-    implementation 'com.google.android.gms:play-services-base:18.0.1'
+    implementation "com.android.support:support-v4:$supportVersion"
 }

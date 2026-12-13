@@ -6,33 +6,26 @@ package org.microg.gms.ui
 
 import android.os.Bundle
 import android.view.*
-import androidx.fragment.app.Fragment
-import androidx.lifecycle.lifecycleScope
-import androidx.navigation.fragment.findNavController
+import android.support.v4.app.Fragment
 import com.mgoogle.android.gms.R
-import com.mgoogle.android.gms.databinding.PushNotificationFragmentBinding
 import org.microg.gms.checkin.getCheckinServiceInfo
 import org.microg.gms.gcm.ServiceInfo
 import org.microg.gms.gcm.getGcmServiceInfo
 import org.microg.gms.gcm.setGcmServiceConfiguration
 
 @Suppress("Warnings")
-class PushNotificationFragment : Fragment(R.layout.push_notification_fragment) {
-    lateinit var binding: PushNotificationFragmentBinding
+class PushNotificationFragment : Fragment() {
+    private lateinit var switchBar: PreferenceSwitchBar
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
-        binding = PushNotificationFragmentBinding.inflate(inflater, container, false)
-        binding.switchBarCallback = object : PreferenceSwitchBarCallback {
-            override fun onChecked(newStatus: Boolean) {
-                setEnabled(newStatus)
-            }
-        }
-        return binding.root
+        val view = inflater.inflate(R.layout.push_notification_fragment, container, false)
+        switchBar = PreferenceSwitchBar(view, R.string.pref_gcm_switcher_title) { setEnabled(it) }
+        return view
     }
 
     fun setEnabled(newStatus: Boolean) {
         val appContext = requireContext().applicationContext
-        lifecycleScope.launchWhenResumed {
+        launch {
             val info = getGcmServiceInfo(appContext)
             val newConfiguration = info.configuration.copy(enabled = newStatus)
             setGcmServiceConfiguration(appContext, newConfiguration)
@@ -41,15 +34,20 @@ class PushNotificationFragment : Fragment(R.layout.push_notification_fragment) {
     }
 
     private fun displayServiceInfo(serviceInfo: ServiceInfo) {
-        binding.gcmEnabled = serviceInfo.configuration.enabled
+        switchBar.checked = serviceInfo.configuration.enabled
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        addChild(R.id.sub_preferences) { PushNotificationPreferencesFragment() }
     }
 
     override fun onResume() {
         super.onResume()
         val appContext = requireContext().applicationContext
-        lifecycleScope.launchWhenResumed {
+        launch {
             displayServiceInfo(getGcmServiceInfo(appContext))
-            binding.checkinEnabled = getCheckinServiceInfo(appContext).configuration.enabled
+            switchBar.enabled = getCheckinServiceInfo(appContext).configuration.enabled
         }
     }
 
@@ -66,7 +64,7 @@ class PushNotificationFragment : Fragment(R.layout.push_notification_fragment) {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
             MENU_ADVANCED -> {
-                findNavController().navigate(requireContext(), R.id.openGcmAdvancedSettings)
+                open(PushNotificationAdvancedFragment(), getString(R.string.service_name_mcs))
                 true
             }
             else -> super.onOptionsItemSelected(item)

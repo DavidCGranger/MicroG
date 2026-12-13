@@ -30,18 +30,17 @@ import android.os.RemoteException;
 import android.os.ResultReceiver;
 import android.util.Log;
 
-import androidx.legacy.content.WakefulBroadcastReceiver;
+import android.support.v4.content.WakefulBroadcastReceiver;
 
 import com.google.android.gms.checkin.internal.ICheckinService;
 import com.mgoogle.android.gms.R;
 
+import org.microg.gms.common.PendingIntents;
 import org.microg.gms.auth.AuthConstants;
 import org.microg.gms.common.ForegroundServiceContext;
-import org.microg.gms.common.ForegroundServiceInfo;
 import org.microg.gms.gcm.McsService;
 import org.microg.gms.people.PeopleManager;
 
-@ForegroundServiceInfo(value = "Google device registration", res = R.string.service_name_checkin)
 public class CheckinService extends IntentService {
     private static final String TAG = "GmsCheckinSvc";
     public static final long MAX_VALID_CHECKIN_AGE = 24 * 60 * 60 * 1000; // 12 hours
@@ -83,7 +82,7 @@ public class CheckinService extends IntentService {
             if (CheckinPrefs.isEnabled(this)) {
                 LastCheckinInfo info = CheckinManager.checkin(this, intent.getBooleanExtra(EXTRA_FORCE_CHECKIN, false));
                 if (info != null) {
-                    Log.d(TAG, "Checked in as " + Long.toHexString(info.getAndroidId()));
+                    Log.d(TAG, "Checked in");
                     String accountType = AuthConstants.DEFAULT_ACCOUNT_TYPE;
                     for (Account account : AccountManager.get(this).getAccountsByType(accountType)) {
                         PeopleManager.loadUserInfo(this, account);
@@ -124,7 +123,7 @@ public class CheckinService extends IntentService {
 
     static void schedule(Context context) {
         AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
-        PendingIntent pendingIntent = PendingIntent.getService(context, TriggerReceiver.class.getName().hashCode(), new Intent(context, TriggerReceiver.class), PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_UPDATE_CURRENT);
+        PendingIntent pendingIntent = PendingIntent.getService(context, TriggerReceiver.class.getName().hashCode(), new Intent(context, TriggerReceiver.class), PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_UPDATE_CURRENT | PendingIntents.IMMUTABLE);
         alarmManager.set(AlarmManager.RTC, Math.max(LastCheckinInfo.read(context).getLastCheckin() + REGULAR_CHECKIN_INTERVAL, System.currentTimeMillis() + BACKUP_CHECKIN_DELAY), pendingIntent);
     }
 }

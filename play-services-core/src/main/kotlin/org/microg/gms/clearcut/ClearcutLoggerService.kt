@@ -4,10 +4,11 @@
  */
 package org.microg.gms.clearcut
 
+import android.os.Bundle
 import android.os.Parcel
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.lifecycleScope
+import org.microg.gms.common.lifecycle.Lifecycle
+import org.microg.gms.common.lifecycle.LifecycleOwner
+import org.microg.gms.common.lifecycle.lifecycleScope
 import com.google.android.gms.clearcut.LogEventParcelable
 import com.google.android.gms.clearcut.internal.IClearcutLoggerCallbacks
 import com.google.android.gms.clearcut.internal.IClearcutLoggerService
@@ -25,7 +26,7 @@ private const val COLLECT_FOR_DEBUG_DURATION = 24L * 60 * 60 * 1000
 
 class ClearcutLoggerService : BaseService(TAG, GmsService.CLEARCUT_LOGGER) {
     override fun handleServiceRequest(callback: IGmsCallbacks, request: GetServiceRequest, service: GmsService) {
-        callback.onPostInitComplete(0, ClearcutLoggerServiceImpl(lifecycle), null)
+        callback.onPostInitComplete(0, ClearcutLoggerServiceImpl(lifecycle), Bundle())
     }
 }
 

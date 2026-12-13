@@ -23,7 +23,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
 
-import androidx.fragment.app.FragmentActivity;
+import android.support.v4.app.FragmentActivity;
 
 import com.google.android.gms.common.ConnectionResult;
 

@@ -102,6 +102,18 @@ object SettingsContract {
         )
     }
 
+    object Network {
+        private const val id = "network"
+        fun getContentUri(context: Context) = Uri.withAppendedPath(getAuthorityUri(context), id)
+        fun getContentType(context: Context) = "vnd.android.cursor.item/vnd.${getAuthority(context)}.$id"
+
+        const val DNS_FALLBACK = "network_dns_fallback"
+
+        val PROJECTION = arrayOf(
+            DNS_FALLBACK,
+        )
+    }
+
     private fun <T> withoutCallingIdentity(f: () -> T): T {
         val identity = Binder.clearCallingIdentity()
         try {

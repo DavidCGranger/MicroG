@@ -20,35 +20,45 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.util.Log;
 
+import org.microg.gms.auth.AuthManager;
+
+/**
+ * Where the first versions of Google's client library send the user if {@link GetToken} gave no token. There is nothing
+ * to ask here, so it gets the token once more. The app then asks the service again: it alone gives tokens out.
+ */
 public class TokenActivity extends Activity {
     private static final String TAG = "GmsAuthTokenActivity";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        Bundle extras = getIntent().getExtras();
-        extras.get("KEY");
-        Log.d(TAG, extras.toString());
-        /*AccountManager accountManager = AccountManager.get(this);
-        accountManager.getAuthToken(new Account(extras.getString("authAccount"), "com.google"), extras.getString("service"), extras.getBundle("callerExtras"), this, new AccountManagerCallback<Bundle>() {
+        final String app = getCallingPackage();
+        final String account = getIntent().getStringExtra("authAccount");
+        final String service = getIntent().getStringExtra("service");
+        if (app == null || account == null || service == null) {
+            finish();
+            return;
+        }
+        new Thread(new Runnable() {
             @Override
-            public void run(AccountManagerFuture<Bundle> future) {
+            public void run() {
+                boolean got = false;
                 try {
-                    Bundle result = future.getResult();
-                    if (result != null) {
-                        result.get("KEY");
-                        Log.d("TokenActivity", result.toString());
-                    } else {
-                        Log.d("TokenActivity", "null-result");
-                    }
-                } catch (OperationCanceledException e) {
-                    e.printStackTrace();
-                } catch (IOException e) {
-                    e.printStackTrace();
-                } catch (AuthenticatorException e) {
-                    e.printStackTrace();
+                    AuthManager manager = new AuthManager(getApplicationContext(), account, app, service);
+                    manager.getAccountType();
+                    got = manager.accountExists() && manager.requestAuth(false).auth != null;
+                } catch (Exception e) {
+                    Log.w(TAG, e);
                 }
+                final int result = got ? RESULT_OK : RESULT_CANCELED;
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        setResult(result);
+                        finish();
+                    }
+                });
             }
-        }, new Handler(getMainLooper()));*/
+        }, TAG).start();
     }
 }

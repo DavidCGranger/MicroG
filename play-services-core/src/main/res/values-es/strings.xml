@@ -45,10 +45,8 @@ Vuelva a intentar en un rato."</string>
 
 Esto puede tardar unos minutos."</string>
 
-    <string name="perm_status_broadcast_label">escuchar transmisiones de estatus interno</string>
     <string name="perm_c2dm_receive_label">escuchar mensajes de C2DM</string>
     <string name="perm_c2dm_send_label">enviar mensajes de C2DM a otras apps</string>
-    <string name="perm_gtalk_svc_label">intercambiar mensajes y recibir notificaciones de sincronización de los servidores de Google</string>
     <string name="perm_extended_access_label">Acceso extendido a los servicios de Google</string>
 
     <string name="service_name_checkin">Registro de dispositivos Google</string>
@@ -91,6 +89,8 @@ Esto puede tardar unos minutos."</string>
 
     <string name="pref_about_title">Acerca de Vanced microG</string>
     <string name="pref_cast_double_fix">Solucion para Cast duplicado</string>
+    <string name="pref_dns_fallback">Permitir DNS sin cifrar</string>
+    <string name="pref_dns_fallback_summary">Si no se puede acceder a ninguno de los servicios DNS cifrados (Google, Cloudflare, Quad9), se usa el servidor DNS de la red. Si está desactivado, microG se queda entonces sin conexión.</string>
     <string name="hideLauncherIcon">Ocultar microG del lanzador</string>
 
     <string name="brand_spoof_button">Huawei</string>

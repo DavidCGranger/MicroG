@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ SPDX-FileCopyrightText: 2026 DavidCGranger
+  ~ SPDX-License-Identifier: Apache-2.0
+  -->
+<resources>
+    <!-- The icon in the launcher: of the settings without the support libraries on Android 1.5 and 1.6, else of the
+         others. (Android 2.0 to 4.0 take the values for 1.5 here; that page then opens the other one.) -->
+    <bool name="old_settings">false</bool>
+    <bool name="new_settings">true</bool>
+</resources>

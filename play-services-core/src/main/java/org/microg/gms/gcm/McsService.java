@@ -75,19 +75,18 @@ import android.os.Messenger;
 import android.os.Parcelable;
 import android.os.PowerManager;
 import android.os.SystemClock;
-import android.os.UserHandle;
 import android.util.Log;
 
-import androidx.annotation.Nullable;
-import androidx.annotation.RequiresApi;
-import androidx.legacy.content.WakefulBroadcastReceiver;
+import android.support.annotation.RequiresApi;
+import android.support.v4.content.WakefulBroadcastReceiver;
 
 import com.mgoogle.android.gms.R;
 import com.squareup.wire.Message;
 
+import org.microg.gms.common.PendingIntents;
+import org.microg.gms.common.Http;
 import org.microg.gms.checkin.LastCheckinInfo;
 import org.microg.gms.common.ForegroundServiceContext;
-import org.microg.gms.common.ForegroundServiceInfo;
 import org.microg.gms.common.PackageUtils;
 import org.microg.gms.gcm.mcs.AppData;
 import org.microg.gms.gcm.mcs.Close;
@@ -101,8 +100,6 @@ import org.microg.gms.gcm.mcs.LoginResponse;
 import org.microg.gms.gcm.mcs.Setting;
 
 import java.io.Closeable;
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.net.Socket;
 import java.net.SocketException;
 import java.util.ArrayList;
@@ -110,11 +107,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import javax.net.ssl.SSLContext;
 
 import okio.ByteString;
 
-@ForegroundServiceInfo(value = "Cloud messaging", res = R.string.service_name_mcs)
 public class McsService extends Service implements Handler.Callback {
     private static final String TAG = "GmsGcmMcsSvc";
 
@@ -162,19 +157,6 @@ public class McsService extends Service implements Handler.Callback {
 
     private static final int maxTtl = 24 * 60 * 60;
 
-    @Nullable
-    private Method getUserIdMethod;
-    @Nullable
-    private Object deviceIdleController;
-    @Nullable
-    private Method addPowerSaveTempWhitelistAppMethod;
-    @Nullable
-    @RequiresApi(Build.VERSION_CODES.S)
-    private Object powerExemptionManager;
-    @Nullable
-    @RequiresApi(Build.VERSION_CODES.S)
-    private Method addToTemporaryAllowListMethod;
-
     private class HandlerThread extends Thread {
 
         public HandlerThread() {
@@ -207,37 +189,9 @@ public class McsService extends Service implements Handler.Callback {
         super.onCreate();
         TriggerReceiver.register(this);
         database = new GcmDatabase(this);
-        heartbeatIntent = PendingIntent.getService(this, 0, new Intent(ACTION_HEARTBEAT, null, this, McsService.class), 0);
+        heartbeatIntent = PendingIntent.getService(this, 0, new Intent(ACTION_HEARTBEAT, null, this, McsService.class), PendingIntents.IMMUTABLE);
         alarmManager = (AlarmManager) getSystemService(ALARM_SERVICE);
         powerManager = (PowerManager) getSystemService(POWER_SERVICE);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && checkSelfPermission("android.permission.CHANGE_DEVICE_IDLE_TEMP_WHITELIST") == PackageManager.PERMISSION_GRANTED) {
-            try {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    Class<?> powerExemptionManagerClass = Class.forName("android.os.PowerExemptionManager");
-                    powerExemptionManager = getSystemService(powerExemptionManagerClass);
-                    addToTemporaryAllowListMethod =
-                            powerExemptionManagerClass.getMethod("addToTemporaryAllowList", String.class, int.class, String.class, long.class);
-                } else {
-                    String deviceIdleControllerName = "deviceidle";
-                    try {
-                        Field field = Context.class.getField("DEVICE_IDLE_CONTROLLER");
-                        deviceIdleControllerName = (String) field.get(null);
-                    } catch (Exception ignored) {
-                    }
-                    IBinder binder = (IBinder) Class.forName("android.os.ServiceManager")
-                            .getMethod("getService", String.class).invoke(null, deviceIdleControllerName);
-                    if (binder != null) {
-                        deviceIdleController = Class.forName("android.os.IDeviceIdleController$Stub")
-                                .getMethod("asInterface", IBinder.class).invoke(null, binder);
-                        getUserIdMethod = UserHandle.class.getMethod("getUserId", int.class);
-                        addPowerSaveTempWhitelistAppMethod = deviceIdleController.getClass()
-                                .getMethod("addPowerSaveTempWhitelistApp", String.class, long.class, int.class, String.class);
-                    }
-                }
-            } catch (Exception e) {
-                Log.w(TAG, e);
-            }
-        }
         synchronized (McsService.class) {
             if (handlerThread == null) {
                 handlerThread = new HandlerThread();
@@ -298,11 +252,21 @@ public class McsService extends Service implements Handler.Callback {
         AlarmManager alarmManager = (AlarmManager) context.getSystemService(ALARM_SERVICE);
         long delay = getCurrentDelay();
         logd(context, "Scheduling reconnect in " + delay / 1000 + " seconds...");
-        PendingIntent pi = PendingIntent.getBroadcast(context, 1, new Intent(ACTION_RECONNECT, null, context, TriggerReceiver.class), 0);
+        PendingIntent pi = PendingIntent.getBroadcast(context, 1, new Intent(ACTION_RECONNECT, null, context, TriggerReceiver.class), PendingIntents.IMMUTABLE);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            alarmManager.setExactAndAllowWhileIdle(ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + delay, pi);
+            setAlarmWhileIdle(alarmManager, SystemClock.elapsedRealtime() + delay, pi);
         } else {
             alarmManager.set(ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + delay, pi);
+        }
+    }
+
+    /** An alarm for that moment; where the user took the right to exact ones (Android 12), about then. */
+    @RequiresApi(Build.VERSION_CODES.M)
+    private static void setAlarmWhileIdle(AlarmManager alarmManager, long time, PendingIntent intent) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()) {
+            alarmManager.setExactAndAllowWhileIdle(ELAPSED_REALTIME_WAKEUP, time, intent);
+        } else {
+            alarmManager.setAndAllowWhileIdle(ELAPSED_REALTIME_WAKEUP, time, intent);
         }
     }
 
@@ -316,7 +280,7 @@ public class McsService extends Service implements Handler.Callback {
         logd(context, "Scheduling heartbeat in " + heartbeatMs / 1000 + " seconds...");
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             // This is supposed to work even when running in idle and without battery optimization disabled
-            alarmManager.setExactAndAllowWhileIdle(ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + heartbeatMs, heartbeatIntent);
+            setAlarmWhileIdle(alarmManager, SystemClock.elapsedRealtime() + heartbeatMs, heartbeatIntent);
         } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
             // With KitKat, the alarms become inexact by default, but with the newly available setWindow we can get inexact alarms with guarantees.
             // Schedule the alarm to fire within the interval [heartbeatMs/3*4, heartbeatMs]
@@ -339,6 +303,12 @@ public class McsService extends Service implements Handler.Callback {
         currentDelay = 0;
     }
 
+
+    /** What Android before 2.0 calls instead. (Later ones call it only from the service's own onStartCommand.) */
+    @Override
+    public void onStart(Intent intent, int startId) {
+        onStartCommand(intent, 0, startId);
+    }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
@@ -436,7 +406,7 @@ public class McsService extends Service implements Handler.Callback {
             if (!key.startsWith("google.")) {
                 Object val = extras.get(key);
                 if (val instanceof String) {
-                    appData.add(new AppData.Builder().key(key).value((String) val).build());
+                    appData.add(new AppData.Builder().key(key).value_((String) val).build());
                 }
             }
         }
@@ -469,10 +439,8 @@ public class McsService extends Service implements Handler.Callback {
             wasTornDown = false;
 
             logd(this, "Starting MCS connection to port " + port + "...");
-            Socket socket = new Socket(SERVICE_HOST, port);
+            sslSocket = Http.connect(SERVICE_HOST, port);
             logd(this, "Connected to " + SERVICE_HOST + ":" + port);
-            sslSocket = SSLContext.getDefault().getSocketFactory().createSocket(socket, SERVICE_HOST, port, true);
-            logd(this, "Activated SSL with " + SERVICE_HOST + ":" + port);
             inputStream = new McsInputStream(sslSocket.getInputStream(), rootHandler);
             outputStream = new McsOutputStream(sslSocket.getOutputStream(), rootHandler);
             inputStream.start();
@@ -561,7 +529,7 @@ public class McsService extends Service implements Handler.Callback {
                 .resource(Long.toString(info.getAndroidId()))
                 .user(Long.toString(info.getAndroidId()))
                 .use_rmq2(true)
-                .setting(Collections.singletonList(new Setting.Builder().name("new_vc").value("1").build()))
+                .setting(Collections.singletonList(new Setting.Builder().name("new_vc").value_("1").build()))
                 .received_persistent_id(GcmPrefs.get(this).getLastPersistedIds())
                 .build();
     }
@@ -585,7 +553,7 @@ public class McsService extends Service implements Handler.Callback {
         }
         if (msg.token != null) intent.putExtra(EXTRA_COLLAPSE_KEY, msg.token);
         for (AppData appData : msg.app_data) {
-            intent.putExtra(appData.key, appData.value);
+            intent.putExtra(appData.key, appData.value_);
         }
 
         String receiverPermission = null;
@@ -601,7 +569,6 @@ public class McsService extends Service implements Handler.Callback {
 
         if (receiverPermission == null) {
             // Without receiver permission, we only restrict by package name
-            if (app.wakeForDelivery) addPowerSaveTempWhitelistApp(packageName);
             logd(this, "Deliver message to all receivers in package " + packageName);
             intent.setPackage(packageName);
             sendOrderedBroadcast(intent, null);
@@ -614,7 +581,6 @@ public class McsService extends Service implements Handler.Callback {
                     Intent targetIntent = new Intent(intent);
                     targetIntent.setComponent(new ComponentName(resolveInfo.activityInfo.packageName, resolveInfo.activityInfo.name));
                     if (resolveInfo.activityInfo.packageName.equals(packageName)) {
-                        if (app.wakeForDelivery) addPowerSaveTempWhitelistApp(packageName);
                         // We don't need receiver permission for our own package
                         logd(this, "Deliver message to own receiver " + resolveInfo);
                         sendOrderedBroadcast(targetIntent, null);
@@ -628,29 +594,6 @@ public class McsService extends Service implements Handler.Callback {
         }
     }
 
-    private void addPowerSaveTempWhitelistApp(String packageName) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            try {
-                if (addToTemporaryAllowListMethod != null && powerExemptionManager != null) {
-                    logd(this, "Adding app " + packageName + " to the temp allowlist");
-                    addToTemporaryAllowListMethod.invoke(powerExemptionManager, packageName, 0, "GCM Push", 10000);
-                }
-            } catch (Exception e) {
-                Log.e(TAG, "Error adding app" + packageName + " to the temp allowlist.", e);
-            }
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            try {
-                if (getUserIdMethod != null && addPowerSaveTempWhitelistAppMethod != null && deviceIdleController != null) {
-                    int userId = (int) getUserIdMethod.invoke(null, getPackageManager().getApplicationInfo(packageName, 0).uid);
-                    logd(this, "Adding app " + packageName + " for userId " + userId + " to the temp whitelist");
-                    addPowerSaveTempWhitelistAppMethod.invoke(deviceIdleController, packageName, 10000, userId, "GCM Push");
-                }
-            } catch (Exception e) {
-                Log.w(TAG, e);
-            }
-        }
-    }
-
     private void handleSelfMessage(DataMessageStanza msg) {
         for (AppData appData : msg.app_data) {
             if (IDLE_NOTIFICATION.equals(appData.key)) {
@@ -660,7 +603,7 @@ public class McsService extends Service implements Handler.Callback {
                         .sent(System.currentTimeMillis() / 1000)
                         .ttl(0)
                         .category(SELF_CATEGORY)
-                        .app_data(Collections.singletonList(new AppData.Builder().key(IDLE_NOTIFICATION).value("false").build()));
+                        .app_data(Collections.singletonList(new AppData.Builder().key(IDLE_NOTIFICATION).value_("false").build()));
                 if (inputStream.newStreamIdAvailable()) {
                     msgResponse.last_stream_id_received(inputStream.getStreamId());
                 }
@@ -733,7 +676,7 @@ public class McsService extends Service implements Handler.Callback {
                     IqStanza.Builder iq = new IqStanza.Builder()
                             .type(IqStanza.IqType.SET)
                             .id("")
-                            .extension(new Extension.Builder().id(13).data(ByteString.EMPTY).build()) // StreamAck
+                            .extension(new Extension.Builder().id(13).data_(ByteString.EMPTY).build()) // StreamAck
                             .status(0L);
                     if (inputStream.newStreamIdAvailable()) {
                         iq.last_stream_id_received(inputStream.getStreamId());
@@ -780,12 +723,12 @@ public class McsService extends Service implements Handler.Callback {
                     handleLoginResponse((LoginResponse) message);
                     break;
                 default:
-                    Log.w(TAG, "Unknown message: " + message);
+                    Log.w(TAG, "Unknown message: " + message.getClass().getSimpleName());
             }
             resetCurrentDelay();
             lastIncomingNetworkRealtime = SystemClock.elapsedRealtime();
         } catch (Exception e) {
-            Log.w(TAG, "Exception when handling input: " + message, e);
+            Log.w(TAG, "Exception when handling input: " + message.getClass().getSimpleName(), e);
             rootHandler.sendMessage(rootHandler.obtainMessage(MSG_TEARDOWN, e));
         }
     }

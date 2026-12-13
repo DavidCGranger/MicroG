@@ -143,7 +143,7 @@ public class McsInputStream extends Thread implements Closeable {
         }
         Message message = read(mcsTag, bytes, len);
         if (message == null) return null;
-        Log.d(TAG, "Incoming message: " + message);
+        Log.d(TAG, "Incoming message: " + message.getClass().getSimpleName());
         streamId++;
         return mainHandler.obtainMessage(MSG_INPUT, mcsTag, streamId, message);
     }

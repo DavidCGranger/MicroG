@@ -16,6 +16,7 @@
 
 package org.microg.gms;
 
+import android.os.Bundle;
 import android.os.RemoteException;
 
 import com.google.android.gms.common.api.CommonStatusCodes;
@@ -31,6 +32,6 @@ public class DummyService extends BaseService {
 
     @Override
     public void handleServiceRequest(IGmsCallbacks callback, GetServiceRequest request, GmsService service) throws RemoteException {
-        callback.onPostInitComplete(CommonStatusCodes.ERROR, null, null);
+        callback.onPostInitComplete(CommonStatusCodes.ERROR, null, new Bundle());
     }
 }
