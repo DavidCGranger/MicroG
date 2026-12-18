@@ -14,7 +14,7 @@
 #   libs/network-gmscore.jar             the others, for that package, with the Kotlin library and Okio
 #   libs/coroutines-*.jar                kotlinx.coroutines (upstream's do not load before 4.4: AutoCloseable)
 #   src/main/jniLibs                     one native library of Conscrypt and HTTP/3
-set -e
+set -eu
 [ $# != 0 ] || { echo "Usage: $0 FOLDER [ABI...]" >&2; exit 1; }
 root=$(cd "$(dirname "$0")/../.." && pwd)
 core="$root/play-services-core"
@@ -22,14 +22,24 @@ from=$(cd "$1" && pwd)
 shift
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-PREFIX=com/google/android/gms/ LIBRARY=conscrypt_gmscore_jni "$from/tools/bundle/build.py" "$work" "$@"
+PREFIX=com/google/android/gms/ LIBRARY=conscrypt_gmscore_jni python3 "$from/tools/bundle/build.py" "$work" "$@"
+# Compile the Harmony stubs for verification on the host only.
+stubs="$from/libraries/conscrypt/conscrypt-android/stubs/org/apache/harmony/xnet/provider/jsse"
+mkdir -p "$work/check"
+classpath="$work/check:$work/conscrypt.jar:$work/network.jar"
+javac -proc:none -cp "$classpath" -d "$work/check" "$stubs"/*.java "$root/tools/libraries/CheckConscrypt.java"
+# The SDK level and revocation options are cached per VM.
+for sdk in 10 8 9 18 19 23 24; do
+    java -Xverify:all -cp "$classpath" olddroid.tls.CheckConscrypt "$sdk"
+done
+python3 "$from/tools/library.py" "$from/build/libraries" "$from/libraries/kotlinx.coroutines/kotlinx-coroutines-core" "$from/libraries/kotlinx.coroutines/kotlinx-coroutines-android"
 # (Only now, with everything built: those before, of whatever version, go.)
 version=$(sed -n 's/^name .*://p' "$from/libraries/conscrypt/conscrypt-android/module")
+[ -n "$version" ] || { echo "Missing Conscrypt version" >&2; exit 1; }
 mkdir -p "$core/libs"
 find "$core/libs" -name '*-gmscore*.jar' -delete
 cp "$work/conscrypt.jar" "$core/libs/conscrypt-gmscore-$version.jar"
 cp "$work/network.jar" "$core/libs/network-gmscore.jar"
-"$from/tools/library.py" "$from/build/libraries" "$from/libraries/kotlinx.coroutines/kotlinx-coroutines-core" "$from/libraries/kotlinx.coroutines/kotlinx-coroutines-android"
 for name in core android; do cp "$from/build/libraries/kotlinx-coroutines-$name.jar" "$core/libs/coroutines-$name.jar"; done
 rm -f "$core/libs/compat.jar"   # (network-gmscore.jar has it)
 if [ -d "$work/jni" ]; then
@@ -40,4 +50,4 @@ for name in conscrypt http3; do
     mkdir -p "$root/LICENSES/$name"
     cp "$work/licenses/$name/"* "$root/LICENSES/$name/"
 done
-[ -f "$root/LICENSES/http3/LICENSE" ] && rm "$root/LICENSES/http3/LICENSE"   # (the Apache License, which is there)
+rm -f "$root/LICENSES/http3/LICENSE"   # (the Apache License, which is there)
