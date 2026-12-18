@@ -6,7 +6,10 @@
 package org.microg.gms;
 
 import android.app.Application;
+import android.content.Context;
 import android.os.Build;
+
+import androidx.multidex.MultiDex;
 
 import com.google.android.gms.common.security.ProviderInstallerImpl;
 
@@ -16,6 +19,12 @@ import com.google.android.gms.common.security.ProviderInstallerImpl;
  * check-in, GCM), as it is for apps through ProviderInstaller.
  */
 public class MicroGApplication extends Application {
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(base);
+        MultiDex.install(this);
+    }
+
     @Override
     public void onCreate() {
         super.onCreate();

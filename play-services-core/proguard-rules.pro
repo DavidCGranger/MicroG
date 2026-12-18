@@ -38,6 +38,11 @@
 -keep class org.microg** { *; }
 -keep class com.google.android.gms** { *; }
 -keep class com.mgoogle** { *; }
+
+# Conscrypt's TrustManagerImpl is only reached on API < 14 at runtime; R8 may dead-strip the
+# branch under minSdkVersion 15 and remove the class, causing NoClassDefFoundError on 2.x.
+-keep class org.conscrypt.TrustManagerImpl { *; }
+-keep class com.google.android.gms.org.conscrypt.TrustManagerImpl { *; }
 -keepdirectories org/microg**
 -keepdirectories com/google/android/gms**
 -keepdirectories com/mgoogle**
