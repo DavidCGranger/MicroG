@@ -32,6 +32,9 @@ import org.microg.gms.common.PackageUtils;
 import org.microg.mgms.settings.SettingsContract;
 
 import java.io.IOException;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class AuthManager {
@@ -43,6 +46,16 @@ public class AuthManager {
     /** What YouTube up to 4.1 asks for, a service of Google's old ClientLogin, and the access it is today. */
     private static final String SERVICE_YOUTUBE = "youtube";
     private static final String SCOPE_YOUTUBE = "oauth2:https://www.googleapis.com/auth/youtube https://www.googleapis.com/auth/plus.me";
+    private static final String OAUTH = "https://www.googleapis.com/auth/";
+    /** Google+ scopes (and its doritos cookie) old apps still ask for; Google refuses them. */
+    private static final Set<String> RETIRED_SCOPES = new HashSet<>(Arrays.asList(
+            OAUTH + "plus.stream.read",
+            OAUTH + "plus.stream.write",
+            OAUTH + "plus.pages.manage",
+            OAUTH + "emeraldsea.mobileapps.doritos.cookie"));
+    /** Acting as a channel (brand account): 2014's scope and today's. */
+    private static final String OLD_CHANNEL_SCOPE = OAUTH + "identity.plus.page.impersonation";
+    private static final String CHANNEL_SCOPE = OAUTH + "identity.lateimpersonation";
     /** One lock for each account, app and service. */
     private static final ConcurrentHashMap<String, Object> REQUESTS = new ConcurrentHashMap<>();
 
@@ -70,7 +83,30 @@ public class AuthManager {
             packageName = "com.google.android.apps.photos";
         }
         this.packageName = packageName;
-        this.service = SERVICE_YOUTUBE.equals(service) ? SCOPE_YOUTUBE : service;
+        this.service = SERVICE_YOUTUBE.equals(service) ? SCOPE_YOUTUBE : currentScopes(service);
+    }
+
+    /**
+     * An oauth2: service without the scopes Google retired, which make it refuse the whole token
+     * (YouTube 5.18 still asks for Google+'s, shut down in 2019), and with the one Google renamed
+     * (acting as a channel) under its current name. Other services stay as they are; one left
+     * with no scope at all too (Google answers it as before).
+     */
+    private static String currentScopes(String service) {
+        if (service == null || !service.startsWith("oauth2:")) return service;
+        StringBuilder out = new StringBuilder("oauth2:");
+        boolean changed = false;
+        int kept = 0;
+        for (String scope : service.substring("oauth2:".length()).split(" ")) {
+            String current = scope;
+            if (RETIRED_SCOPES.contains(scope)) current = null;
+            else if (OLD_CHANNEL_SCOPE.equals(scope)) current = CHANNEL_SCOPE;
+            if (!scope.equals(current)) changed = true;
+            if (current == null || current.length() == 0) continue;
+            if (kept++ > 0) out.append(' ');
+            out.append(current);
+        }
+        return changed && kept > 0 ? out.toString() : service;
     }
 
     public String getAccountType() {

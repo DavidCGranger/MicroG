@@ -50,7 +50,9 @@ dependencies {
     // OkHttp and more for old Android, with the Kotlin library and Okio for the whole app: tools/libraries/build.sh
     runtimeOnly files('libs/network-gmscore.jar')
     implementation "org.jetbrains.kotlin:kotlin-stdlib:$kotlinVersion"
+    // (Compiled with upstream's, as play-services-tasks is; in the app are those for old Android, from the same script.)
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0'
+    runtimeOnly files('libs/coroutines-core.jar', 'libs/coroutines-android.jar')
 
     api project(':play-services-basement')
 }
@@ -123,6 +125,12 @@ androidComponents {
     }
 }
 
+configurations.matching { it.name ==~ /(debug|release)RuntimeClasspath/ }.configureEach {
+    exclude group: 'org.jetbrains.kotlinx', module: 'kotlinx-coroutines-core'
+    exclude group: 'org.jetbrains.kotlinx', module: 'kotlinx-coroutines-core-jvm'
+    exclude group: 'org.jetbrains.kotlinx', module: 'kotlinx-coroutines-android'
+}
+
 // What old Android loads must not name anything newer (OldApi.java): found here, not on the device.
 afterEvaluate {
     ['debug', 'release'].each { type ->
@@ -133,8 +141,15 @@ afterEvaluate {
             def accounts = project(':play-services-core:accounts').tasks.named("compile${name}JavaWithJavac")
             def kotlin = tasks.named("compile${name}Kotlin")
             def network = project(':play-services-core:network').tasks.named("compile${name}JavaWithJavac")
-            dependsOn compile, kotlin, accounts, network
+            def libraries = configurations.named("${type}RuntimeClasspath").get().incoming.artifactView {
+                attributes { attribute(Attribute.of('artifactType', String), 'android-classes-jar') }
+            }.files
+            dependsOn compile, kotlin, accounts, network, libraries
             doLast {
+                org.microg.gradle.OldApi.checkParents(3, levels, libraries.files, [
+                        // (Only used where Android has these, or by nobody here.)
+                        'kotlin/jdk7/AutoCloseableKt', 'kotlin/io/path/', 'kotlinx/coroutines/future/', 'kotlinx/coroutines/internal/ClassValueCtorCache',
+                        'com/google/android/gms/org/conscrypt/Java7ExtendedSSLSession', 'com/google/android/gms/org/conscrypt/Api24'])
                 def own = [compile, kotlin, network].collect { it.get().destinationDirectory.get().asFile }
                 // (TriggerReceiver: newer calls behind a version check, which R8 moves to other classes.)
                 org.microg.gradle.OldApi.check(3, levels, accounts.get().destinationDirectory.get().asFile, own,

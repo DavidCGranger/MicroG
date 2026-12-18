@@ -24,6 +24,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.util.Log;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -44,6 +45,22 @@ public class GServicesProvider extends ContentProvider {
     public static final Uri PREFIX_URI = Uri.withAppendedPath(CONTENT_URI, "prefix");
 
     private static final String TAG = "GmsServicesProvider";
+
+    /**
+     * YouTube's update keys, which the checkin fills with Google's current minimum, target,
+     * blocked and discouraged app versions: never answered, so YouTube takes its own defaults
+     * (0 and no versions) and does not ask for an update. 4.5 reads min/target_app_version,
+     * 5.5 and later the _5_7 keys and the version lists.
+     */
+    private static final Set<String> WITHHELD = new HashSet<>(Arrays.asList(
+            "youtube:min_app_version",
+            "youtube:target_app_version",
+            "youtube:min_app_version_5_7",
+            "youtube:target_app_version_5_7",
+            "youtube:blacklisted_app_versions",
+            "youtube:discouraged_app_versions",
+            "youtube:blacklisted_app_versions_5_7",
+            "youtube:discouraged_app_versions_5_7"));
 
     private DatabaseHelper databaseHelper;
     private final Map<String, String> cache = new HashMap<>();
@@ -74,7 +91,8 @@ public class GServicesProvider extends ContentProvider {
                 }
 
                 for (String name : cache.keySet()) {
-                    if (name.startsWith(prefix)) {
+                    // Withheld keys are left out of prefix reads as well.
+                    if (name.startsWith(prefix) && !WITHHELD.contains(name)) {
                         String value = cache.get(name);
                         Log.d(TAG, "query caller=" + getCallingPackageName() + " prefix=" + prefix + " name=" + name + " value=" + value);
                         cursor.addRow(new String[]{name, value});
@@ -83,6 +101,8 @@ public class GServicesProvider extends ContentProvider {
             }
         } else {
             for (String name : selectionArgs) {
+                // A withheld key has no row: the caller uses its default.
+                if (WITHHELD.contains(name)) continue;
                 String value;
                 if (cache.containsKey(name)) {
                     value = cache.get(name);

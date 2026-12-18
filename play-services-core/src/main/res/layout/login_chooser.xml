@@ -4,45 +4,37 @@
   ~ SPDX-License-Identifier: Apache-2.0
   -->
 
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:orientation="vertical">
 
-    <LinearLayout
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingBottom="20dp"
-        android:paddingLeft="38dp"
-        android:paddingRight="38dp"
-        android:paddingTop="20dp">
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
         <TextView
             android:id="@+id/description_text"
             style="?attr/textAppearanceListItem"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp" />
+            android:paddingBottom="12dp"
+            android:paddingLeft="38dp"
+            android:paddingRight="38dp"
+            android:paddingTop="20dp" />
+    </ScrollView>
 
-        <Button
-            style="@style/LoginButton"
-            android:id="@+id/sign_in_button"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/auth_sign_in" />
-
-        <Button
-            style="@style/LoginButton"
-            android:id="@+id/other_device_button"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/auth_other_device_title" />
-
-        <Button
-            style="@style/LoginButton"
-            android:id="@+id/spoof_button"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/brand_spoof_button" />
-    </LinearLayout>
-</ScrollView>
+    <Button
+        android:id="@+id/other_device_button"
+        style="?attr/borderlessButtonStyle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="left|center_vertical"
+        android:minHeight="48dp"
+        android:paddingLeft="38dp"
+        android:paddingRight="38dp"
+        android:text="@string/auth_other_device_title"
+        android:textColor="@color/login_blue_theme_primary_dark"
+        android:textSize="16sp" />
+</LinearLayout>

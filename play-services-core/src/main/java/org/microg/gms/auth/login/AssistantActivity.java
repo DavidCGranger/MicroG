@@ -40,6 +40,7 @@ public abstract class AssistantActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.login_assistant);
         formatTitle();
+        findViewById(R.id.middle_button).setOnClickListener(v -> onMiddleButtonClicked());
         findViewById(R.id.next_button).setOnClickListener(v -> onNextButtonClicked());
         findViewById(R.id.back_button).setOnClickListener(v -> onBackButtonClicked());
     }
@@ -55,10 +56,39 @@ public abstract class AssistantActivity extends Activity {
         if (!lowTitle && getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT) {
             double widthPixels = (double) (getResources().getDisplayMetrics().widthPixels);
             findViewById(R.id.title_container).getLayoutParams().height =
-                    (int) (dpToPx(TITLE_MIN_HEIGHT) + (TITLE_WIDTH_FACTOR * widthPixels));
+                    // (On a low screen the page needs the room more.)
+                    Math.max(dpToPx(TITLE_MIN_HEIGHT), Math.min((int) (dpToPx(TITLE_MIN_HEIGHT) + (TITLE_WIDTH_FACTOR * widthPixels)),
+                            getResources().getDisplayMetrics().heightPixels / 4));
         } else {
             findViewById(R.id.title_container).getLayoutParams().height = dpToPx(TITLE_MIN_HEIGHT);
         }
+    }
+
+    /** Narrow screens (320dp and less) and long words: the bar's buttons get less room around their text, then smaller text. */
+    private void fitButtons() {
+        int[] ids = {R.id.back_button, R.id.middle_button, R.id.next_button};
+        float density = getResources().getDisplayMetrics().density;
+        for (float size = 16, padding = 24; size >= 10; ) {
+            float width = 0;
+            for (int id : ids) {
+                Button button = (Button) findViewById(id);
+                if (button.getVisibility() != View.VISIBLE) continue;
+                button.setTextSize(size);
+                button.setMinimumWidth(0);
+                button.setMinWidth(0);
+                button.setPadding((int) (padding * density), 0, (int) (padding * density), 0);
+                width += button.getPaint().measureText(button.getText().toString().toUpperCase()) + 2 * (int) (padding * density) + 1;
+            }
+            if (width <= getResources().getDisplayMetrics().widthPixels) return;
+            if (padding > 8) padding -= 4; else size--;
+        }
+    }
+
+    public void setMiddleButtonText(CharSequence text) {
+        Button button = (Button) findViewById(R.id.middle_button);
+        button.setVisibility(text == null ? View.GONE : View.VISIBLE);
+        if (text != null) button.setText(text);
+        fitButtons();
     }
 
     public void setNextButtonText(@StringRes int res) {
@@ -72,6 +102,7 @@ public abstract class AssistantActivity extends Activity {
             findViewById(R.id.next_button).setVisibility(View.VISIBLE);
             ((Button) findViewById(R.id.next_button)).setText(text);
         }
+        fitButtons();
     }
 
     public void setBackButtonText(@StringRes int res) {
@@ -85,6 +116,11 @@ public abstract class AssistantActivity extends Activity {
             findViewById(R.id.back_button).setVisibility(View.VISIBLE);
             ((Button) findViewById(R.id.back_button)).setText(text);
         }
+        fitButtons();
+    }
+
+    protected void onMiddleButtonClicked() {
+
     }
 
     protected void onNextButtonClicked() {
@@ -99,6 +135,7 @@ public abstract class AssistantActivity extends Activity {
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         formatTitle();
+        fitButtons();
     }
 
     @Override

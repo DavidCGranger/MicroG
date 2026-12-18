@@ -31,7 +31,7 @@ encrypted with the code.
 
 microG's own connections are the same on every Android version: HTTP/3 or HTTP/2 (OkHttp), TLS 1.3 (Conscrypt), host
 names looked up over HTTPS at Google (and as the system does it where that is blocked), and Mozilla's root certificates
-and lists of revoked ones, which it renews daily. All that comes from a project of its own, old-android:
+and lists of revoked ones, which it renews daily. All that comes from a project of its own, OldDroid:
 `tools/libraries/build.sh` builds it from there, with Conscrypt in the package apps know
 (`com.google.android.gms.org.conscrypt`) and the native code in one library, as Conscrypt and HTTP/3 need the same
 BoringSSL. For a newer version of one, see its README, then run the script here. Their licenses are in `LICENSES/`. The app shows `NOTICE` and all licenses under

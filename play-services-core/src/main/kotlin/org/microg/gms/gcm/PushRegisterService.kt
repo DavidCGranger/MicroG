@@ -128,6 +128,8 @@ class PushRegisterService : LifecycleService() {
     private suspend fun register(intent: Intent) {
         val packageName = intent.appPackageName ?: throw RuntimeException("No package provided")
         ensureAppRegistrationAllowed(this, database, packageName)
+        // A registration in the old c2dm form (sender only) gets what Google needs today.
+        LegacyRegistration.complete(this, packageName, intent)
         Log.d(TAG, "register[req]: " + intent.toString())
         val bundle = completeRegisterRequest(this, database,
                 RegisterRequest()

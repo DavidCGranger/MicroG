@@ -94,13 +94,4 @@
         <item name="windowActionBar">false</item>
     </style>
 
-    <style name="LoginButton" parent="Widget.AppCompat.Button">
-        <item name="android:layout_marginTop">12dp</item>
-        <item name="android:background">@drawable/login_button</item>
-        <item name="android:minHeight">48dp</item>
-        <item name="android:padding">12dp</item>
-        <item name="android:textColor">#ffffff</item>
-        <item name="android:textSize">16sp</item>
-    </style>
-
 </resources>

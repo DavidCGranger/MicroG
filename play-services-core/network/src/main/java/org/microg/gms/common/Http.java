@@ -34,10 +34,10 @@ import okhttp3.Request;
 import okhttp3.RequestBody;
 import okhttp3.Response;
 import okhttp3.internal.tls.OkHostnameVerifier;
-import oldandroid.dns.SecureDns;
-import oldandroid.http3.Http3;
-import oldandroid.tls.ModernOkHttp;
-import oldandroid.tls.ModernTls;
+import olddroid.dns.SecureDns;
+import olddroid.http3.Http3;
+import olddroid.tls.ModernOkHttp;
+import olddroid.tls.ModernTls;
 
 /**
  * microG's own connections, the same on every Android version: HTTP/3 or HTTP/2, TLS 1.3 with the bundled Conscrypt,

@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: 2026 DavidCGranger
 # SPDX-License-Identifier: Apache-2.0
 #
-# The libraries microG connects with, from a project of their own, old-android: Conscrypt, Kotlin, OkHttp with DoH, oldandroid/tls and http3.
+# The libraries microG connects with, from a project of their own, OldDroid: Conscrypt, Kotlin, OkHttp with DoH, olddroid/tls and http3.
 #
 #   tools/libraries/build.sh FOLDER [ABI...]
 #
-# FOLDER is its checkout, whose tools/bundle/build.sh puts them together and says what it needs (MOZILLA=kept:
+# FOLDER is its checkout, whose tools/bundle/build.py puts them together and says what it needs (MOZILLA=kept:
 # not today's root certificates but those that are there). With "java" for ABI only the classes. For a newer version of
 # one, see there first, then run this without ABI, as classes and libraries belong together. Makes, in play-services-core:
 #
 #   libs/conscrypt-gmscore-VERSION.jar   Conscrypt in the package apps know from Google Play Services
 #   libs/network-gmscore.jar             the others, for that package, with the Kotlin library and Okio
+#   libs/coroutines-*.jar                kotlinx.coroutines (upstream's do not load before 4.4: AutoCloseable)
 #   src/main/jniLibs                     one native library of Conscrypt and HTTP/3
 set -e
 [ $# != 0 ] || { echo "Usage: $0 FOLDER [ABI...]" >&2; exit 1; }
@@ -21,13 +22,16 @@ from=$(cd "$1" && pwd)
 shift
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-PREFIX=com/google/android/gms/ LIBRARY=conscrypt_gmscore_jni "$from/tools/bundle/build.sh" "$work" "$@"
+PREFIX=com/google/android/gms/ LIBRARY=conscrypt_gmscore_jni "$from/tools/bundle/build.py" "$work" "$@"
 # (Only now, with everything built: those before, of whatever version, go.)
-. "$from/conscrypt/conscrypt-android/version"
+version=$(sed -n 's/^name .*://p' "$from/libraries/conscrypt/conscrypt-android/module")
 mkdir -p "$core/libs"
 find "$core/libs" -name '*-gmscore*.jar' -delete
-cp "$work/conscrypt.jar" "$core/libs/conscrypt-gmscore-$CONSCRYPT_VERSION.jar"
+cp "$work/conscrypt.jar" "$core/libs/conscrypt-gmscore-$version.jar"
 cp "$work/network.jar" "$core/libs/network-gmscore.jar"
+"$from/tools/library.py" "$from/build/libraries" "$from/libraries/kotlinx.coroutines/kotlinx-coroutines-core" "$from/libraries/kotlinx.coroutines/kotlinx-coroutines-android"
+for name in core android; do cp "$from/build/libraries/kotlinx-coroutines-$name.jar" "$core/libs/coroutines-$name.jar"; done
+rm -f "$core/libs/compat.jar"   # (network-gmscore.jar has it)
 if [ -d "$work/jni" ]; then
     mkdir -p "$core/src/main/jniLibs"
     cp -R "$work/jni/." "$core/src/main/jniLibs/"

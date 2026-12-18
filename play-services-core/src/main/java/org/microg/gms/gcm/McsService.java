@@ -468,8 +468,10 @@ public class McsService extends Service implements Handler.Callback {
         NetworkInfo activeNetworkInfo = cm.getActiveNetworkInfo();
         activeNetworkPref = GcmPrefs.get(this).getNetworkPrefForInfo(activeNetworkInfo);
         if (!GcmPrefs.get(this).isEnabledFor(activeNetworkInfo)) {
-            logd(this, "Don't connect, because disabled for " + activeNetworkInfo.getTypeName());
+            // (None: as right after the phone started, when TriggerReceiver does not wait for a network.)
+            logd(this, "Don't connect, because " + (activeNetworkInfo == null ? "there is no network" : "disabled for " + activeNetworkInfo.getTypeName()));
             scheduleReconnect(this);
+            if (wakeLock != null) wakeLock.release();
             return;
         }
 

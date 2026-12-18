@@ -126,6 +126,8 @@ public class LoginActivity extends AssistantActivity {
     /** Waits for the sign-in made on another device: chosen, or as Google's page does not work here. */
     private SignInTransfer transfer;
     private boolean onOtherDevice;
+    /** Whether the page to choose how to sign in is shown. */
+    private boolean choosing;
     private boolean goodForRobotCheck;
     private boolean forOtherDevice;
     /** Who asked the system to add an account, until it is told how that went. */
@@ -208,10 +210,12 @@ public class LoginActivity extends AssistantActivity {
         View chooser = getLayoutInflater().inflate(R.layout.login_chooser, authContent, false);
         authContent.removeAllViews();
         authContent.addView(chooser);
-        setLowTitle();
+        choosing = true;
         setTitle(R.string.auth_sign_in);
         setMessage(R.string.auth_before_connect);
-        findViewById(R.id.sign_in_button).setOnClickListener(v -> signInHere(false));
+        setBackButtonText(android.R.string.cancel);
+        setMiddleButtonText(getText(R.string.brand_spoof_button));
+        setNextButtonText(R.string.auth_sign_in);
         // (Where there is no other way, the buttons for signing in lead there.)
         if (SDK_INT < FIRST_WITH_BROWSER) findViewById(R.id.other_device_button).setVisibility(View.GONE);
         findViewById(R.id.other_device_button).setOnClickListener(v -> {
@@ -219,15 +223,20 @@ public class LoginActivity extends AssistantActivity {
             state++;
             init();
         });
-        findViewById(R.id.spoof_button).setOnClickListener(v -> {
-            if (SDK_INT >= 23) {
-                hideLauncherIcon(this, false);
-                UtilsKt.hideIcon(this, false);
-            }
-            signInHere(true);
-        });
-        setBackButtonText(android.R.string.cancel);
-        setNextButtonText(null);
+    }
+
+    private void signInAsHuawei() {
+        if (SDK_INT >= 23) {
+            hideLauncherIcon(this, false);
+            UtilsKt.hideIcon(this, false);
+        }
+        signInHere(true);
+    }
+
+    @Override
+    protected void onMiddleButtonClicked() {
+        super.onMiddleButtonClicked();
+        if (choosing) signInAsHuawei();
     }
 
     private void signInHere(boolean spoof) {
@@ -239,10 +248,14 @@ public class LoginActivity extends AssistantActivity {
         init();
     }
 
-    /** Only there after an error. */
+    /** There in the chooser, and after an error. */
     @Override
     protected void onNextButtonClicked() {
         super.onNextButtonClicked();
+        if (choosing) {
+            signInHere(false);
+            return;
+        }
         state++;
         if (state == -1) {
             setResult(RESULT_CANCELED);
@@ -261,7 +274,9 @@ public class LoginActivity extends AssistantActivity {
 
     private void init() {
         setTitle(R.string.just_a_sec);
+        choosing = false;
         setBackButtonText(null);
+        setMiddleButtonText(null);
         setNextButtonText(null);
         View loading = getLayoutInflater().inflate(R.layout.login_assistant_loading, authContent, false);
         authContent.removeAllViews();

@@ -1,5 +1,5 @@
-old-android: http3
-Copyright 2026 The old-android authors (http3.c, java/, Backport.java and the build scripts)
+OldDroid: http3
+Copyright 2026 The OldDroid authors (http3.c, java/, Backport.java and the build scripts)
 
 An unofficial build, neither made nor endorsed by the projects below. The library also contains, each under the license
 in licenses/:

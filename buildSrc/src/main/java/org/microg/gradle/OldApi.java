@@ -74,6 +74,34 @@ public final class OldApi {
         if (!check.problems.isEmpty()) throw new IOException("Newer than API " + api + ":\n  " + String.join("\n  ", check.problems));
     }
 
+    /**
+     * Fails if a class of those libraries has one of Java's own above it that is newer than that API level and not in the
+     * libraries: it does not load there. (Left out: classes whose name starts with one of those.)
+     */
+    public static void checkParents(int api, File levels, Iterable<File> jars, List<String> leftOut) throws Exception {
+        OldApi check = new OldApi(api);
+        check.read(levels);
+        List<ClassReader> all = new ArrayList<>();
+        for (File jar : jars) {
+            if (!jar.getName().endsWith(".jar") || !jar.exists()) continue;
+            try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(jar)) {
+                for (java.util.zip.ZipEntry entry : java.util.Collections.list(zip.entries())) {
+                    if (entry.getName().endsWith(".class") && !entry.getName().startsWith("META-INF/")) all.add(new ClassReader(zip.getInputStream(entry).readAllBytes()));
+                }
+            }
+        }
+        for (ClassReader reader : all) check.own.put(reader.getClassName(), List.of());
+        for (ClassReader reader : all) {
+            if (leftOut.stream().anyMatch(reader.getClassName()::startsWith)) continue;
+            List<String> parents = new ArrayList<>(List.of(reader.getInterfaces()));
+            if (reader.getSuperName() != null) parents.add(reader.getSuperName());
+            for (String parent : parents) {
+                if (parent.startsWith("java") && !check.own.containsKey(parent)) check.type(parent, reader.getClassName());
+            }
+        }
+        if (!check.problems.isEmpty()) throw new IOException("Newer than API " + api + ":\n  " + String.join("\n  ", check.problems));
+    }
+
     private static List<Path> classes(File folder) throws IOException {
         try (Stream<Path> all = Files.walk(folder.toPath())) {
             return all.filter(file -> file.toString().endsWith(".class")).collect(Collectors.toList());
