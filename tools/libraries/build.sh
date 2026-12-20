@@ -23,15 +23,10 @@ shift
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 PREFIX=com/google/android/gms/ LIBRARY=conscrypt_gmscore_jni python3 "$from/tools/bundle/build.py" "$work" "$@"
-# Compile the Harmony stubs for verification on the host only.
-stubs="$from/libraries/conscrypt/conscrypt-android/stubs/org/apache/harmony/xnet/provider/jsse"
-mkdir -p "$work/check"
-classpath="$work/check:$work/conscrypt.jar:$work/network.jar"
-javac -proc:none -cp "$classpath" -d "$work/check" "$stubs"/*.java "$root/tools/libraries/CheckConscrypt.java"
-# The SDK level and revocation options are cached per VM.
-for sdk in 10 8 9 18 19 23 24; do
-    java -Xverify:all -cp "$classpath" olddroid.tls.CheckConscrypt "$sdk"
-done
+# Whether Android 1.0 would load every class, as OldDroid checks its own (the oldest verifier refuses a whole class for one
+# unknown call): the renamed classes too. (OkHttp gets Conscrypt's own sockets on Android 2.3 to 4.3, not the wrapped ones, in
+# OldDroid's OkHttp itself.)
+(cd "$from" && sh tools/verify.sh "$work/conscrypt.jar" "$work/network.jar")
 python3 "$from/tools/library.py" "$from/build/libraries" "$from/libraries/kotlinx.coroutines/kotlinx-coroutines-core" "$from/libraries/kotlinx.coroutines/kotlinx-coroutines-android"
 # (Only now, with everything built: those before, of whatever version, go.)
 version=$(sed -n 's/^name .*://p' "$from/libraries/conscrypt/conscrypt-android/module")
